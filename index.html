@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- MỞ RỘNG: giao diện sửa ở đây, logic ở engine.js, dữ liệu ở knowledge.js -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BearAI Beta Test</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='85' font-size='85'>🐻</text></svg>">
+<style>
+:root{--bg:#f6f4f1;--card:#fff;--text:#29251f;--line:#ddd6cc;--accent:#9a5b22;--user:#f1e2cf}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#211e1b;--card:#2c2824;--text:#eee8df;--line:#453e36;--accent:#e2a25c;--user:#4a3a29;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#211e1b;--card:#2c2824;--text:#eee8df;--line:#453e36;--accent:#e2a25c;--user:#4a3a29;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:flex;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif;overflow:hidden}
+button,textarea,.file{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer;transition:.18s}
+:focus-visible,.file:focus-within{outline:2px solid var(--accent)}
+aside{width:250px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--card);overflow-y:auto;flex:none}
+#side{border-right:1px solid var(--line)}
+#panel{display:none;border-left:1px solid var(--line)}#panel.open{display:flex}
+main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+header{display:flex;gap:8px;align-items:center;padding:8px;border-bottom:1px solid var(--line)}
+#title{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#messages{flex:1;overflow-y:auto;padding:16px}
+.msg{margin-bottom:14px}.msg.user{text-align:right}
+.bubble{display:inline-block;text-align:left;max-width:min(80%,640px);padding:10px 14px;border-radius:16px;background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere}
+.user .bubble{background:var(--user)}
+small{display:block;opacity:.6}.mini{font-size:12px;padding:2px 8px;margin-right:4px}
+#history{flex:1;min-height:80px;overflow-y:auto}.item{display:flex;gap:4px;margin-bottom:4px}
+.item .name{flex:1;text-align:left;font-size:13px}.item.active .name{border-color:var(--accent)}.item .mini{opacity:.4}.item:hover .mini{opacity:1}
+#new{background:var(--accent);color:var(--bg);font-weight:600}
+footer{display:flex;gap:8px;padding:10px;align-items:flex-end}
+#input{flex:1;resize:none;cursor:text}#input.teach{border-color:#2f9e57;border-width:2px}
+#chips,#typing{padding:0 16px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:2px 10px;margin:2px;font-size:13px}
+.bar{height:5px;background:var(--accent);border-radius:4px;margin:2px 0 8px}
+#typing{animation:blink 1s infinite}@keyframes blink{50%{opacity:.3}}
+#jump{position:absolute;bottom:80px;right:16px}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--bg);padding:8px 16px;border-radius:10px;z-index:9}
+#menu{display:none}
+@media(max-width:800px){#menu{display:block}#side,#panel{position:fixed;top:0;bottom:0;z-index:5}#side{left:0;display:none}#side.open{display:flex}#panel{right:0;top:52px}}
+</style>
+</head>
+<body>
+<aside id="side">
+  <b>🐻 BearAI Beta Test</b>
+  <button id="new">+ Tạo chat mới</button>
+  <div id="history"></div>
+  <button id="exportBrain">Xuất bộ não (.json)</button>
+  <button id="exportFull">Xuất kèm lịch sử</button>
+  <label class="file">Nhập bộ não (.json)<input id="file" type="file" accept=".json" style="position:absolute;opacity:0;width:1px"></label>
+  <button id="clearAll">Xoá toàn bộ lịch sử</button>
+  <button id="reset">Reset bộ nhớ tạm</button>
+  <small>Cha đẻ: Thăng 🐻 · Beta</small>
+</aside>
+<main>
+  <header>
+    <button id="menu" aria-label="Mở lịch sử">☰</button>
+    <b id="title"></b>
+    <button id="theme" aria-label="Đổi sáng tối">🌓</button>
+    <button id="toggle" aria-label="Bật tắt bảng phụ">📊</button>
+  </header>
+  <div id="messages" aria-live="polite"></div>
+  <div id="chips">
+    <button class="chip">Bạn là ai?</button><button class="chip">Thăng là ai?</button>
+    <button class="chip">AI là gì?</button><button class="chip">Kể chuyện vui đi</button>
+  </div>
+  <div id="typing" hidden>🐻 đang gõ...</div>
+  <button id="jump" hidden>↓ Tin mới</button>
+  <footer>
+    <textarea id="input" rows="1" aria-label="Tin nhắn" placeholder="Hỏi gì đi... hoặc học: câu hỏi => câu trả lời"></textarea>
+    <button id="send">Gửi</button>
+  </footer>
+</main>
+<aside id="panel">
+  <b>Từ khoá</b><div id="keywords"></div>
+  <b>Top 3 khớp nhất</b><div id="top"></div>
+  <b>Ngữ cảnh</b><div id="ctx">Câu độc lập</div>
+  <b>Số liệu</b><div id="stats"></div><div>Phản hồi: <span id="speed">–</span></div>
+  <button id="list">Xem danh sách đã học</button>
+  <button id="forget">Xoá mục đã học</button>
+  <button id="clearChat">Xoá lịch sử phiên này</button>
+</aside>
+<div id="toast" role="status" hidden></div>
+<script src="knowledge.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>
