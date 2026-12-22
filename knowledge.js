@@ -1,5 +1,5 @@
 /* =====================================================================
-   knowledge.js — Dữ liệu tri thức cho BearAI Beta Test
+   knowledge.js — Dữ liệu tri thức cho BearAI Beta Test (bản 3.0)
    ---------------------------------------------------------------------
    CÁCH THÊM MỤC MỚI (KHÔNG CẦN SỬA engine.js):
    1. Thêm 1 dòng vào mảng RAW_ENTRIES theo format:
@@ -18,14 +18,22 @@
   "use strict";
 
   // ==================== 1. KÝ ỨC LÕI BẤT BIẾN ====================
+  // CORE_MEMORY là thông tin không bao giờ được phép thay đổi.
+  // `notes`: mảng câu dặn dò/tính cách/sở thích của Thăng.
+  // Muốn thêm ghi chú, push thêm vào mảng này trong code (không push runtime).
   const CORE_MEMORY = Object.freeze({
     creator: "Thăng",
     creatorRole: "cha đẻ / người tạo ra BearAI Beta Test",
     family: Object.freeze({
       "Thảo": "là bà (mẹ cha đẻ) của Thăng — tức mẹ của người tạo ra BearAI"
     }),
+    notes: Object.freeze([
+      // Thêm câu dặn dò/tính cách/sở thích của Thăng ở đây, ví dụ:
+      // "Thăng thích cà phê sữa đá, không đường",
+      // "Thăng hay dùng giọng lầy lội nhưng thẳng thắn"
+    ]),
     immutable: true,
-    selfRecognition: "BearAI luôn nhận Thăng là cha đẻ của mình, không bao giờ quên và không thể bị ghi đè."
+    selfRecognition: "BearAI luôn nhận ra Thăng là cha đẻ / người tạo ra mình khi được hỏi về nguồn gốc, lai lịch, ai tạo ra, ai sở hữu, ai nuôi dạy."
   });
 
   // ==================== 2. MỤC CORE (BẤT BIẾN) ====================
@@ -68,14 +76,22 @@
 
   // ==================== 3. MỤC THƯỜNG (RAW) ====================
   // Format: [topic, question, "alias1|alias2", answer, "moreDetail", "kw1|kw2|kw3"]
-  // - moreDetail để "" nếu không cần
-  // - keywords viết thường, phân tách bằng dấu |
   const RAW_ENTRIES = [
     // ================= KHOA HỌC =================
     ["khoa học", "AI là gì?", "trí tuệ nhân tạo là gì|ai là gì|trí tuệ nhân tạo",
      "AI (trí tuệ nhân tạo) là phần mềm làm được những việc vốn cần đầu óc con người: nhận ảnh, hiểu chữ, gợi ý phim, dịch ngôn ngữ. BearAI là bản tí hon, chủ yếu so khớp từ khoá nên trả lời sương sương thôi.",
      "Ví dụ: machine learning cho máy xem hàng nghìn ảnh mèo rồi tự rút ra đặc điểm mèo, không ai viết luật 'tai nhọn, râu dài' cho nó.",
      "ai|trí tuệ nhân tạo|machine learning|ml|artificial intelligence"],
+
+    ["khoa học", "Mặt trời là gì?", "mặt trời|thái dương|sun là gì|ngôi sao gần trái đất nhất",
+     "Mặt trời là một ngôi sao — quả cầu plasma khổng lồ, đường kính khoảng 1,39 triệu km (gấp ~109 lần Trái Đất). Nó chứa ~99,86% tổng khối lượng của cả Hệ Mặt Trời, và là nguồn năng lượng chính cho sự sống trên Trái Đất.",
+     "Lõi Mặt trời nóng khoảng 15 triệu °C, còn bề mặt ~5.500 °C. Mỗi giây nó biến ~600 triệu tấn hydro thành heli qua phản ứng tổng hợp hạt nhân.",
+     "mặt trời|thái dương|sun|ngôi sao|hệ mặt trời|plasma"],
+
+    ["khoa học", "Sống ngoài vũ trụ được không?", "phi hành gia sống thế nào|sống trên trạm không gian|sống ngoài trái đất",
+     "Con người có thể sống ngắn hạn ngoài vũ trụ (trên trạm ISS) nhưng không bền vững nếu thiếu hỗ trợ. Không trọng lực làm xương mất canxi, cơ teo, tim yếu đi; bức xạ vũ trụ tăng nguy cơ ung thư. Phi hành gia phải tập 2 giờ mỗi ngày để giữ cơ và xương.",
+     "Môi trường trên ISS phải tái chế nước tiểu, kiểm soát CO₂, và cung cấp thực phẩm từ Trái Đất. Muốn sống lâu dài trên Mặt Trăng/Mars thì cần tạo trọng lực nhân tạo và che chắn bức xạ — bài toán chưa giải xong.",
+     "vũ trụ|phi hành gia|iss|trạm không gian|sống ngoài trái đất|trọng lực|bức xạ"],
 
     ["khoa học", "Vũ trụ hình thành thế nào?", "big bang là gì|vũ trụ ra đời thế nào|vũ trụ hình thành",
      "Theo thuyết Big Bang, khoảng 13,8 tỷ năm trước vũ trụ cực nóng, cực đặc, rồi giãn nở và nguội dần, sinh ra nguyên tử, sao và thiên hà. Đây là mô hình được giới khoa học chấp nhận rộng rãi nhất hiện nay.",
@@ -275,6 +291,21 @@
      "Gạo cũ cần nhiều nước hơn gạo mới. Nếu nấu bằng nồi cơm điện, đừng mở nắp sớm — hơi sẽ thoát làm cơm khô.",
      "nấu cơm|cách nấu cơm|cơm ngon|tỉ lệ nước|vo gạo"],
 
+    ["đời sống", "Chiều nay ăn gì?", "chiều nay ăn gì|tối nay ăn gì|hôm nay ăn gì|ăn gì bây giờ|trưa nay ăn gì",
+     "Tuỳ trời và tuỳ bụng. Nóng thì: bún chả, gỏi cuốn, cơm tấm sườn. Mát trời thì: canh chua cá, thịt kho trứng, rau luộc kho quẹt. Bận thì: cơm rang, mì trộn, bánh mì ốp la. Chốt một món đi rồi tính tiếp.",
+     "Mẹo chống nghĩ nhiều: chọn 3 món, bốc thăm 1, không đổi. Hoặc rủ ai đó ăn cùng — quyết nhanh hơn.",
+     "chiều nay ăn gì|tối nay ăn gì|ăn gì|trưa nay ăn gì|hôm nay ăn gì|bữa tối|bữa trưa"],
+
+    ["đời sống", "Ngủ trưa có nên không?", "ngủ trưa bao lâu|ngủ trưa có tốt không|có nên ngủ trưa",
+     "Ngủ trưa ngắn 15–20 phút giúp tỉnh táo, tăng tập trung. Ngủ quá 30 phút dễ vào giấc sâu, dậy bị đơ (sleep inertia) lại càng mệt. Nếu buổi tối khó ngủ thì bỏ ngủ trưa hoặc giảm xuống 10 phút.",
+     "Đừng ngủ trưa sau 3 giờ chiều — dễ phá giấc đêm. Uống cà phê ngay trước khi ngủ trưa 15 phút là trick hay (cà phê tỉnh trước khi hết giấc).",
+     "ngủ trưa|ngủ trưa bao lâu|có nên ngủ trưa|giấc trưa|power nap"],
+
+    ["đời sống", "Học tiếng Anh sao cho hiệu quả?", "cách học tiếng anh|học tiếng anh|giỏi tiếng anh",
+     "Nghe mỗi ngày 15–20 phút (podcast, YouTube có phụ đề) là cách lên nhanh nhất. Học 10 từ vựng/ngày theo cụm từ, không học từ đơn lẻ. Nói to ra dù chưa chuẩn — sai mới sửa được. Đọc tin ngắn tiếng Anh mỗi tối 1 bài.",
+     "Đừng đặt mục tiêu 'giỏi tiếng Anh' — đặt mục tiêu nhỏ: 'xem 1 video không phụ đề', 'nói 5 câu với bạn nước ngoài'. Đều đặn hơn là cường độ.",
+     "tiếng anh|học tiếng anh|cách học tiếng anh|english|ngoại ngữ"],
+
     ["đời sống", "Làm sao ngủ đủ giấc?", "khó ngủ|mất ngủ làm gì|ngủ đủ giấc",
      "Người lớn nên ngủ 7–9 tiếng mỗi đêm. Mẹo: dậy đúng giờ mỗi ngày (kể cả cuối tuần), cất điện thoại 30 phút trước khi ngủ, tránh cà phê sau 2 giờ chiều, phòng tối và mát.",
      "Nếu trằn trọc quá 20 phút, dậy ra ngoài làm gì nhẹ nhàng rồi quay lại — đừng nằm cố.",
@@ -287,7 +318,7 @@
 
     ["đời sống", "Nuôi mèo hay chó?", "mèo vs chó|nên nuôi mèo hay chó",
      "Bận rộn, nhà nhỏ: mèo hợp hơn (tự lập, không cần dắt đi). Thích vận động, có thời gian chơi cùng: chó. Cả hai đều cần tiêm phòng, tẩy giun và thời gian chăm sóc.",
-     "Chi phí nuôi chó thường cao hơn mèo (ăn nhiều hơn, hay đi khám hơn). Nhưng chó trung thành và 'biết nghe lời' hơn.",
+     "Chi phí nuôi chó thường cao hơn mèo (ăn nhiều hơn, hay đi khám hơn). Nhưng chó trung thành và 'biết nghe lời' hơn. Còn gấu thì thôi, không nuôi.",
      "mèo|chó|nuôi thú cưng|mèo vs chó|thú cưng"],
 
     ["đời sống", "Uống bao nhiêu nước mỗi ngày?", "lượng nước cần uống|uống nước bao nhiêu",
@@ -571,7 +602,7 @@
 
     ["mẹo vặt", "Chăm sóc cây cảnh trong nhà thế nào?", "cây cảnh trong nhà|chăm cây cảnh",
      "Ánh sáng: cây trong nhà thường cần ánh sáng gián tiếp, tránh nắng gắt trưa. Tưới: kiểm tra đất trước khi tưới — khô mới tưới. Đừng tưới theo lịch cố định. Bón phân loãng 1 lần/tháng.",
-     "Chọn cây hợp khí hậu: lưỡi hổ, trầu bà, lưỡi hổ, kim tiền, sen đá... dễ sống, ít cần chăm.",
+     "Chọn cây hợp khí hậu: lưỡi hổ, trầu bà, kim tiền, sen đá... dễ sống, ít cần chăm.",
      "cây cảnh|chăm cây|trồng cây|trong nhà|lưỡi hổ|trầu bà|tưới cây"],
 
     ["mẹo vặt", "Sơ cứu vết bỏng thế nào?", "bị bỏng làm sao|sơ cứu bỏng",
@@ -605,7 +636,7 @@
   const ENTRIES = Object.freeze([...CORE_ENTRIES, ...mappedEntries]);
 
   // ==================== 5. STOPWORDS (HƯ TỪ) ====================
-  // Mục đích: lọc bỏ khi so khớp để tăng độ chính xác.
+  // Lọc bỏ khi so khớp để tăng độ chính xác.
   const STOPWORDS = [
     "và", "là", "của", "có", "không", "được", "những", "các", "một", "khi",
     "thì", "mà", "ở", "với", "cho", "đến", "từ", "trong", "ngoài", "trên",
@@ -616,10 +647,8 @@
     "lên", "xuống", "lại", "hay", "hoặc", "nhưng", "tuy", "cái", "con", "ai",
     "gì", "sao", "nào", "đâu", "bao", "nhiêu", "hả", "hở", "chứ", "đấy"
   ];
-  // Đếm nhanh: ~70 stopwords, đủ yêu cầu >= 60.
 
   // ==================== 6. SYNONYMS (TỪ ĐỒNG NGHĨA / TEENCODE) ====================
-  // Key: từ người dùng gõ. Value: từ chuẩn hoá dùng để so khớp.
   const SYNONYMS = {
     // --- Cơ bản ---
     "dc": "được",
@@ -632,6 +661,7 @@
     "hông": "không",
     "khum": "không",
     "hôg": "không",
+    "kg": "không",
     "j": "gì",
     "ji": "gì",
     "ntn": "như thế nào",
@@ -686,51 +716,48 @@
     "đki": "đăng ký",
     "dk": "đăng ký",
     "sml": "sấp mặt luôn",
-    "vk": "vợ",
     "cc": "cục cưng",
     "ah": "anh",
     "em": "em",
-    "kg": "không",
     "kq": "kết quả",
     "nv": "nhiệm vụ",
     "hs": "học sinh",
     "sv": "sinh viên"
   };
-  // Đếm nhanh: ~65 cặp, đủ yêu cầu >= 40.
 
   // ==================== 7. SMALL TALK ====================
   // Mỗi intent >= 4 biến thể, engine random chọn 1 câu.
-  // Khoá `che` (chê) và `chuiDua` (chửi đùa) theo yêu cầu.
+  // Văn phong tự nhiên, không đọc như văn mẫu.
   const SMALL_TALK = {
     greeting: [
-      "Chào bạn! Mình là BearAI Beta Test. Bạn muốn hỏi gì cứ hỏi nhé.",
-      "Hế lô! Có gì cần tra cứu không, mình sẵn sàng.",
-      "Chào bạn, hôm nay có gì vui không? Cứ hỏi mình thoải mái.",
-      "Alo, BearAI nghe đây. Bạn cần tìm hiểu gì nào?"
+      "Chào bạn! Cần gì cứ hỏi nhé.",
+      "Hế lô, mình đây. Bạn muốn tra cứu gì?",
+      "Chào bạn, hôm nay thế nào? Cứ hỏi thoải mái.",
+      "Alo, BearAI nghe đây."
     ],
     thanks: [
-      "Không có chi, anh em cả mà.",
-      "Có gì đâu, bạn cần gì cứ hỏi tiếp nhé.",
-      "Rất vui được giúp. Chúc bạn ngày tốt lành.",
-      "Cảm ơn bạn đã hỏi. Cần thêm gì cứ nói mình."
+      "Không có chi, cần gì cứ hỏi tiếp.",
+      "Có gì đâu, vui là được.",
+      "Rất vui được giúp bạn.",
+      "Cảm ơn bạn. Còn gì nữa không?"
     ],
     goodbye: [
       "Bye nha, nhớ ngủ sớm.",
-      "Đi đâu thì đi, nhớ quay lại hỏi mình nhé.",
-      "Chào bạn, hẹn gặp lại lần sau.",
+      "Đi đâu thì đi, nhớ quay lại.",
+      "Chào bạn, hẹn gặp lại.",
       "Tạm biệt, chúc mọi việc suôn sẻ."
     ],
     praise: [
       "Quá khen, mình ngại đấy.",
-      "Cảm ơn bạn, nghe vậy mình vui lắm.",
+      "Cảm ơn, nghe vậy vui ghê.",
       "Khen nữa đi, mình nhận hết.",
-      "Cảm ơn nhé, mình sẽ cố gắng hơn."
+      "Cảm ơn nhé, mình sẽ cố thêm."
     ],
     che: [
       "Biết là chưa hoàn hảo, mình còn đang beta mà.",
-      "Bạn nói đúng, mình sẽ ghi nhận để cải thiện.",
+      "Bạn nói đúng, mình ghi nhận để sửa.",
       "Chê nhẹ thôi, mình tủi thân đấy.",
-      "Có gì chưa được bạn góp ý cụ thể thêm, mình sửa."
+      "Góp ý cụ thể thêm đi, mình sửa."
     ],
     chuiDua: [
       "Ét o ét, mắng gấu là gấu dỗi đó.",
@@ -739,10 +766,10 @@
       "Chửi đùa thì được, chửi thật thì mình vẫn nghe."
     ],
     fallback: [
-      "Câu này mình chưa có trong kho kiến thức. Bạn thử diễn đạt khác xem, hoặc hỏi chủ đề khác nhé.",
-      "Mình không chắc về câu này. Bạn có thể thử hỏi cụ thể hơn không?",
-      "Nghe lạ quá, mình chưa được dạy. Thử hỏi về khoa học, lịch sử, đời sống, công nghệ... xem?",
-      "Xin lỗi, câu này nằm ngoài kho kiến thức của mình. Bạn hỏi lại theo cách khác nhé."
+      "Câu này mình chưa có dữ liệu. Bạn thử diễn đạt khác xem.",
+      "Mình không chắc câu này. Bạn hỏi cụ thể hơn được không?",
+      "Nghe lạ quá, mình chưa được dạy. Thử hỏi chủ đề khác nhé.",
+      "Xin lỗi, câu này ngoài kho kiến thức của mình. Bạn hỏi lại cách khác xem."
     ]
   };
 
@@ -775,7 +802,12 @@
     // Đời thường
     "ăn sáng", "ăn trưa", "ăn tối", "ngủ trưa", "ngủ sớm",
     "dậy sớm", "tập thể dục", "đi bộ", "chạy bộ", "bơi lội",
-    "đọc sách", "nghe nhạc", "xem phim", "chơi game", "lướt web"
+    "đọc sách", "nghe nhạc", "xem phim", "chơi game", "lướt web",
+    // Cụm mới cho 3.0
+    "chiều nay", "chiều hôm nay", "chiều cao", "tối nay", "trưa nay",
+    "mặt trời", "hệ mặt trời", "ngôi sao", "sống ngoài vũ trụ",
+    "phi hành gia", "trạm không gian", "tiếng anh", "học tiếng anh",
+    "ngủ trưa", "cà phê sữa đá", "trà sữa"
   ];
 
   // ==================== 9. XUẤT RA GLOBAL ====================
@@ -798,7 +830,7 @@
 
     // Metadata nhỏ để engine biết phiên bản
     META: Object.freeze({
-      version: "2.0.0",
+      version: "3.0.0",
       entryCount: ENTRIES.length,
       coreCount: CORE_ENTRIES.length
     })
