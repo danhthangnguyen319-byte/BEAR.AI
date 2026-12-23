@@ -17,7 +17,7 @@
 
   // ========== [1] CONFIG ==========
   const CONFIG = {
-    MIN_SCORE: 0.22,
+    MIN_SCORE: 0.38,
     WIKI_TRIGGER_SCORE: 0.05,
     TOP_K: 3,
     TITLE_MAX_LEN: 44,
@@ -71,7 +71,8 @@
       LAST_SPEED: "last_speed_ms",
       REPLY_CACHE: "reply_cache",
       SIDEBAR_COLLAPSED: "sidebar_collapsed",
-      UPGRADE_HINT_SHOWN: "upgrade_hint_shown_15b"
+      UPGRADE_HINT_SHOWN: "upgrade_hint_shown_15b",
+      MIGRATED_40_MODEL: "migrated_40_default_15b"
     },
 
     DEBOUNCE_INPUT_MS: 200,
@@ -148,10 +149,39 @@
     return String(s).replace(/\s*🐻\s*/g, " ").trim();
   }
 
-  // ========== [3] STORAGE ==========
+  // ========== [3] STORAGE (bọc try/catch an toàn cho WebView Zalo/Messenger/FB) ==========
+  function safeStorageGet(storageObj, key) {
+    try {
+      return storageObj ? storageObj.getItem(key) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function safeStorageSet(storageObj, key, value) {
+    try {
+      if (!storageObj) return false;
+      storageObj.setItem(key, value);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function safeStorageRemove(storageObj, key) {
+    try {
+      if (!storageObj) return false;
+      storageObj.removeItem(key);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  let storageBlockedNotified = false;
   function load(key, fallback) {
     try {
-      const raw = localStorage.getItem(CONFIG.PREFIX + key);
+      const raw = safeStorageGet(window.localStorage, CONFIG.PREFIX + key);
       if (raw === null) return fallback;
       return JSON.parse(raw);
     } catch {
@@ -161,10 +191,12 @@
 
   function save(key, value) {
     try {
-      localStorage.setItem(CONFIG.PREFIX + key, JSON.stringify(value));
-      return true;
+      const ok = safeStorageSet(window.localStorage, CONFIG.PREFIX + key, JSON.stringify(value));
+      if (!ok && !storageBlockedNotified) {
+        storageBlockedNotified = true;
+      }
+      return ok;
     } catch {
-      toast("Không lưu được, bộ nhớ trình duyệt đầy hoặc bị chặn.");
       return false;
     }
   }
@@ -485,7 +517,11 @@
   };
 
   function hasWebGPU() {
-    return typeof navigator !== "undefined" && !!navigator.gpu;
+    try {
+      return typeof navigator !== "undefined" && !!navigator.gpu;
+    } catch {
+      return false;
+    }
   }
 
   function shortModelLabel(modelId) {
@@ -2000,11 +2036,37 @@ Giọng điệu: ${tone}`;
 
   function loadSettings() {
     const saved = load(CONFIG.KEYS.SETTINGS, null);
+    let alreadyMigrated40 = false;
+    try {
+      alreadyMigrated40 = safeStorageGet(window.localStorage, CONFIG.PREFIX + CONFIG.KEYS.MIGRATED_40_MODEL) === "1";
+    } catch {}
+
     if (saved && typeof saved === "object") {
+      let dirty = false;
+
+      // Di trú 1 lần từ BearAI 3.0 -> 4.0: hạ 7B cũ xuống 1.5B cho nhẹ trên điện thoại
+      if (!alreadyMigrated40) {
+        const legacyModel = (() => {
+          try { return safeStorageGet(window.localStorage, CONFIG.PREFIX + CONFIG.KEYS.WEBLLM_MODEL); }
+          catch { return null; }
+        })();
+        if (
+          saved.model === "Qwen2.5-7B-Instruct-q4f16_1-MLC" ||
+          legacyModel === "Qwen2.5-7B-Instruct-q4f16_1-MLC"
+        ) {
+          saved.model = CONFIG.DEFAULT_MODEL;
+          dirty = true;
+        }
+        try { safeStorageSet(window.localStorage, CONFIG.PREFIX + CONFIG.KEYS.MIGRATED_40_MODEL, "1"); } catch {}
+      }
+
       if (saved.settingsVersion !== CONFIG.SETTINGS_VERSION) {
         saved.settingsVersion = CONFIG.SETTINGS_VERSION;
-        save(CONFIG.KEYS.SETTINGS, saved);
+        dirty = true;
       }
+
+      if (dirty) save(CONFIG.KEYS.SETTINGS, saved);
+
       settings = {
         wikiEnabled: saved.wikiEnabled !== false,
         aiEnabled: saved.aiEnabled !== false,
@@ -2020,6 +2082,9 @@ Giọng điệu: ${tone}`;
           : CONFIG.DEFAULT_PRIORITY,
         settingsVersion: CONFIG.SETTINGS_VERSION
       };
+    } else if (!alreadyMigrated40) {
+      // Đánh dấu đã qua bước di trú để nếu người dùng tự chọn 7B sau này sẽ giữ nguyên
+      try { safeStorageSet(window.localStorage, CONFIG.PREFIX + CONFIG.KEYS.MIGRATED_40_MODEL, "1"); } catch {}
     }
   }
 
@@ -2039,7 +2104,7 @@ Giọng điệu: ${tone}`;
       save(CONFIG.KEYS.THEME, mode);
     } else {
       delete root.dataset.theme;
-      try { localStorage.removeItem(CONFIG.PREFIX + CONFIG.KEYS.THEME); } catch {}
+      try { safeStorageRemove(window.localStorage, CONFIG.PREFIX + CONFIG.KEYS.THEME); } catch {}
     }
     const label = $("themeBtnLabel");
     if (label) {
@@ -2584,8 +2649,87 @@ Giọng điệu: ${tone}`;
     });
   }
 
-  // ========== [20] BOOT ==========
+  // ========== [20] MOBILE VIEWPORT & COMPOSER HEIGHT SYNC ==========
+  let lastViewportHeight = 0;
+
+  function syncViewportHeight() {
+    try {
+      const vv = window.visualViewport;
+      const h = (vv && vv.height) ? vv.height : window.innerHeight;
+      if (h > 0) {
+        document.documentElement.style.setProperty("--app-h", Math.round(h) + "px");
+        if (window.scrollY > 0) window.scrollTo(0, 0);
+        // Nếu bàn phím ảo mở (viewport thấp hơn) và người dùng đang gần đáy thì tự cuộn xuống cuối
+        if (lastViewportHeight > 0 && h < lastViewportHeight - 80 && !userScrolledUp) {
+          requestAnimationFrame(() => scrollToBottom(false));
+        }
+        lastViewportHeight = h;
+      }
+    } catch {}
+  }
+
+  function syncComposerHeight() {
+    try {
+      const bar = $("inputBar");
+      if (!bar) return;
+      const h = Math.ceil(bar.getBoundingClientRect().height);
+      if (h > 0) {
+        document.documentElement.style.setProperty("--composer-h", h + "px");
+      }
+    } catch {}
+  }
+
+  function initViewportObservers() {
+    syncViewportHeight();
+    syncComposerHeight();
+
+    try {
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", syncViewportHeight, { passive: true });
+        window.visualViewport.addEventListener("scroll", syncViewportHeight, { passive: true });
+      }
+    } catch {}
+    try {
+      window.addEventListener("resize", () => {
+        syncViewportHeight();
+        syncComposerHeight();
+      }, { passive: true });
+      window.addEventListener("orientationchange", () => {
+        setTimeout(() => {
+          syncViewportHeight();
+          syncComposerHeight();
+        }, 120);
+      }, { passive: true });
+    } catch {}
+
+    try {
+      const bar = $("inputBar");
+      if (bar && typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(() => {
+          syncComposerHeight();
+          if (!userScrolledUp) {
+            requestAnimationFrame(() => scrollToBottom(false));
+          }
+        });
+        ro.observe(bar);
+      }
+    } catch {}
+
+    const inp = $("input");
+    if (inp) {
+      inp.addEventListener("focus", () => {
+        setTimeout(() => {
+          syncViewportHeight();
+          syncComposerHeight();
+          if (!userScrolledUp) scrollToBottom(false);
+        }, 180);
+      });
+    }
+  }
+
+  // ========== [21] BOOT ==========
   function boot() {
+    initViewportObservers();
     applyTheme(currentThemeSetting());
 
     if (!isMobile() && load(CONFIG.KEYS.SIDEBAR_COLLAPSED, false) === true) {

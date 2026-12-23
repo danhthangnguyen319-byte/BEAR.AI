@@ -1705,27 +1705,28 @@
     const allEntries = [...ENTRIES, ...(Array.isArray(extraEntries) ? extraEntries : [])];
     const docs = [];
 
+    const pushDoc = (entry, text, isKeyword) => {
+      if (!text) return;
+      const a = analyze(text);
+      const tokens = tokenize(text);
+      if (tokens.length === 0) return;
+      docs.push({
+        entry,
+        isKeyword: !!isKeyword,
+        text: stripDiacritics(normalizeKeepDiacritics(text)),
+        tokens,
+        singlesSet: new Set(a.singles),
+        vec: null,
+        bigrams: new Set(a.bigrams),
+        trigrams: new Set(a.trigrams),
+        phrases: new Set(a.phrases)
+      });
+    };
+
     for (const entry of allEntries) {
-      const texts = [
-        entry.question,
-        ...(entry.aliases || []),
-        ...(entry.keywords || [])
-      ];
-      for (const text of texts) {
-        if (!text) continue;
-        const a = analyze(text);
-        const tokens = tokenize(text);
-        if (tokens.length === 0) continue;
-        docs.push({
-          entry,
-          text: stripDiacritics(normalizeKeepDiacritics(text)),
-          tokens,
-          vec: null,
-          bigrams: new Set(a.bigrams),
-          trigrams: new Set(a.trigrams),
-          phrases: new Set(a.phrases)
-        });
-      }
+      pushDoc(entry, entry.question, false);
+      for (const alias of entry.aliases || []) pushDoc(entry, alias, false);
+      for (const kw of entry.keywords || []) pushDoc(entry, kw, true);
     }
 
     const N = docs.length || 1;
@@ -1747,43 +1748,93 @@
   }
 
   function scoreDoc(queryObj, doc) {
+    const qSingles = queryObj.singlesSet || new Set();
+    const dSingles = doc.singlesSet || new Set();
+
+    const GENERIC_MATCH_TOKENS = new Set([
+      "hom", "nay", "mai", "qua", "cach", "lam", "sao", "nen", "co", "gi",
+      "nao", "may", "bao", "nhieu", "the", "khong", "duoc", "nhu", "voi",
+      "cua", "cho", "khi", "rat", "qua", "lam", "hay", "bi"
+    ]);
+
+    let matchedSingles = 0;
+    let substantiveMatches = 0;
+    for (const t of qSingles) {
+      if (dSingles.has(t)) {
+        matchedSingles++;
+        if (!GENERIC_MATCH_TOKENS.has(t)) substantiveMatches++;
+      }
+    }
+
+    let bgHits = 0;
+    if (queryObj.bigrams.length > 0) {
+      for (const b of queryObj.bigrams) if (doc.bigrams.has(b)) bgHits++;
+    }
+    let tgHits = 0;
+    if (queryObj.trigrams.length > 0) {
+      for (const t of queryObj.trigrams) if (doc.trigrams.has(t)) tgHits++;
+    }
+    let phHits = 0;
+    if (queryObj.phrases.length > 0) {
+      for (const p of queryObj.phrases) if (doc.phrases.has(p)) phHits++;
+    }
+
+    const isExact = doc.text === queryObj.plain && queryObj.plain.length > 0;
+    const qSize = qSingles.size || 1;
+    const dSize = dSingles.size || 1;
+    const qCov = matchedSingles / qSize;
+    const dCov = matchedSingles / dSize;
+
+    if (!isExact) {
+      if (matchedSingles === 0 && phHits === 0) return 0;
+
+      // Chặn khớp chỉ nhờ các từ chung chung / thời gian như "hôm nay", "cách làm"
+      if (qSize >= 3 && substantiveMatches === 0 && tgHits === 0 && phHits === 0) {
+        return 0;
+      }
+
+      // Chặn bắt nhầm câu hỏi dài chỉ vì trùng 1 từ đơn chung chung
+      if (qSize >= 3 && matchedSingles <= 1 && bgHits === 0 && tgHits === 0 && phHits === 0) {
+        return 0;
+      }
+
+      // Tài liệu là từ khóa ngắn (keywords): đòi độ phủ từ khóa câu hỏi cao
+      if (doc.isKeyword) {
+        if (qSize >= 2 && qCov < 0.75 && phHits === 0 && tgHits === 0) return 0;
+        if (qSize >= 3 && qCov < 0.75) return 0;
+      } else {
+        // Tài liệu là câu hỏi / alias: đòi độ phủ cân bằng hoặc khớp trigram
+        if (tgHits === 0) {
+          if (qSize >= 3 && bgHits === 0 && phHits === 0 && qCov < 0.5) return 0;
+          if (qSize >= 3 && matchedSingles < 3 && qCov < 0.75 && dCov < 0.45) return 0;
+          if (qSize === 2 && matchedSingles === 1 && dSize >= 3 && dCov < 0.5) return 0;
+        }
+      }
+    }
+
     let cosine = 0;
     for (const t in queryObj.vec) {
       if (doc.vec[t]) cosine += queryObj.vec[t] * doc.vec[t];
     }
 
-    let bgScore = 0;
-    if (queryObj.bigrams.length > 0) {
-      let m = 0;
-      for (const b of queryObj.bigrams) if (doc.bigrams.has(b)) m++;
-      bgScore = m / queryObj.bigrams.length;
-    }
+    const bgScore = queryObj.bigrams.length > 0 ? bgHits / queryObj.bigrams.length : 0;
+    const tgScore = queryObj.trigrams.length > 0 ? tgHits / queryObj.trigrams.length : 0;
+    const phScore = queryObj.phrases.length > 0 ? phHits / queryObj.phrases.length : 0;
 
-    let tgScore = 0;
-    if (queryObj.trigrams.length > 0) {
-      let m = 0;
-      for (const t of queryObj.trigrams) if (doc.trigrams.has(t)) m++;
-      tgScore = m / queryObj.trigrams.length;
-    }
-
-    let phScore = 0;
-    if (queryObj.phrases.length > 0) {
-      let m = 0;
-      for (const p of queryObj.phrases) if (doc.phrases.has(p)) m++;
-      phScore = m / queryObj.phrases.length;
-    }
-
-    const exactBonus = doc.text === queryObj.plain ? 0.7 : 0;
+    const exactBonus = isExact ? 0.7 : 0;
+    // Chỉ cộng subBonus khi khớp cụm >= 2 từ hoặc độ phủ cao (không cộng cho 1 từ đơn)
     let subBonus = 0;
-    if (
-      queryObj.plain.length >= 6 &&
-      (doc.text.includes(queryObj.plain) || queryObj.plain.includes(doc.text))
-    ) {
-      subBonus = 0.15;
+    if (!isExact && queryObj.plain.length >= 6) {
+      if (dSize >= 2 && doc.text.length >= 6 && queryObj.plain.includes(doc.text) && qCov >= 0.5) {
+        subBonus = 0.15;
+      } else if (qSize >= 2 && doc.text.includes(queryObj.plain) && qCov >= 0.65) {
+        subBonus = 0.15;
+      }
     }
 
+    const coverageFactor = isExact ? 1.0 : (0.35 + 0.65 * qCov);
     const score =
-      cosine * 1.0 +
+      cosine * coverageFactor * 1.0 +
       bgScore * 0.35 +
       tgScore * 0.45 +
       phScore * 0.25 +
@@ -1813,6 +1864,7 @@
     const queryVec = vectorize(tokens, index.idf);
     const queryObj = {
       vec: queryVec,
+      singlesSet: new Set(a.singles),
       bigrams: a.bigrams,
       trigrams: a.trigrams,
       phrases: a.phrases,
@@ -1822,6 +1874,7 @@
     const scores = new Map();
     for (const doc of index.docs) {
       const s = scoreDoc(queryObj, doc);
+      if (s <= 0) continue;
       const prev = scores.get(doc.entry) || 0;
       if (s > prev) scores.set(doc.entry, s);
     }
