@@ -1,0 +1,19 @@
+{
+  "name": "BearAI",
+  "short_name": "BearAI",
+  "description": "Trợ lý trò chuyện tiếng Việt chạy tĩnh trên trình duyệt: Gemini API, WebLLM Qwen2.5, Offline và Wikipedia tiếng Việt.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF8F4",
+  "theme_color": "#C86342",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23FAF8F4'/%3E%3Ccircle cx='28' cy='31' r='11' fill='%23C86342'/%3E%3Ccircle cx='72' cy='31' r='11' fill='%23C86342'/%3E%3Cellipse cx='50' cy='58' rx='30' ry='26' fill='%23C86342'/%3E%3Cellipse cx='50' cy='66' rx='14' ry='10' fill='%23FAF3EA'/%3E%3Ccircle cx='38' cy='54' r='3.2' fill='%2322201D'/%3E%3Ccircle cx='62' cy='54' r='3.2' fill='%2322201D'/%3E%3Cellipse cx='50' cy='63' rx='3.8' ry='2.6' fill='%2322201D'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

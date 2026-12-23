@@ -1,1045 +1,370 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BearAI Beta Test</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='26' cy='28' r='13' fill='%23D97757'/%3E%3Ccircle cx='74' cy='28' r='13' fill='%23D97757'/%3E%3Cellipse cx='50' cy='58' rx='34' ry='30' fill='%23D97757'/%3E%3Cellipse cx='50' cy='68' rx='16' ry='12' fill='%23FAF3EA'/%3E%3Ccircle cx='37' cy='54' r='3.5' fill='%232D2A26'/%3E%3Ccircle cx='63' cy='54' r='3.5' fill='%232D2A26'/%3E%3Cellipse cx='50' cy='64' rx='4' ry='2.8' fill='%232D2A26'/%3E%3C/svg%3E">
-<style>
-/* ==========================================================
-   BearAI Beta Test 3.0 — Giao diện phong cách Claude mobile
-   Màu: nền kem ấm / nâu than dịu / điểm nhấn cam đất #D97757
-   ========================================================== */
-:root{
-  --bg:#FAF9F6; --surface:#FFFFFF; --surface-2:#F5F2EC;
-  --text:#2D2A26; --text-2:#7A7268; --muted:#A69E92;
-  --border:#E5DFD5; --accent:#D97757; --accent-2:#C26641;
-  --user-bubble:#F0E8DC; --danger:#C24D3C; --ok:#2F9E57;
-  --gemini:#4285F4; --webllm:#7B61FF;
-  --shadow:0 2px 12px rgba(45,42,38,.08);
-  --shadow-lg:0 12px 40px rgba(0,0,0,.18);
-  --radius:16px; --radius-sm:10px; --radius-pill:999px;
-  --font: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#1F1D1B; --surface:#2A2724; --surface-2:#33302C;
-    --text:#F0EBE2; --text-2:#B5ADA0; --muted:#7A7268;
-    --border:#3D3832; --accent:#E89271; --accent-2:#D97757;
-    --user-bubble:#40342A; --danger:#E57366; --ok:#4BB67A;
-    --shadow:0 2px 12px rgba(0,0,0,.35);
-    --shadow-lg:0 12px 40px rgba(0,0,0,.5);
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#1F1D1B; --surface:#2A2724; --surface-2:#33302C;
-  --text:#F0EBE2; --text-2:#B5ADA0; --muted:#7A7268;
-  --border:#3D3832; --accent:#E89271; --accent-2:#D97757;
-  --user-bubble:#40342A; --danger:#E57366; --ok:#4BB67A;
-  --shadow:0 2px 12px rgba(0,0,0,.35);
-  --shadow-lg:0 12px 40px rgba(0,0,0,.5);
-  color-scheme:dark;
-}
-
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}
-html,body{margin:0;padding:0;height:100dvh;overflow:hidden}
-body{
-  font:15px/1.5 var(--font); color:var(--text);
-  background:var(--bg);
-  display:flex;
-}
-button,select,textarea,input{font:inherit;color:inherit}
-button{cursor:pointer;border:none;background:none;padding:0}
-button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{
-  outline:2px solid var(--accent); outline-offset:2px;
-}
-a{color:var(--accent)}
-
-/* ---------- Khung app ---------- */
-#app{display:flex;flex:1;min-width:0;height:100dvh;overflow:hidden}
-
-/* ---------- Sidebar trái ---------- */
-#sidebar{
-  width:280px; flex:none;
-  background:var(--surface);
-  border-right:1px solid var(--border);
-  display:flex; flex-direction:column;
-  padding:16px 12px;
-  gap:10px;
-  position:fixed; top:0; bottom:0; left:0; z-index:50;
-  transform:translateX(-100%);
-  transition:transform .2s ease;
-  overflow-y:auto;
-}
-body.sidebar-open #sidebar{transform:translateX(0)}
-.side-head{
-  display:flex;align-items:center;gap:8px;padding:4px 6px 8px;
-  font-weight:600;font-size:15px;
-}
-.side-head svg{flex:none}
-.side-new{
-  display:flex;align-items:center;justify-content:center;gap:6px;
-  width:100%; padding:10px 12px;
-  background:var(--accent); color:#fff; font-weight:600;
-  border-radius:var(--radius-sm);
-  transition:background .15s;
-}
-.side-new:hover{background:var(--accent-2)}
-.side-section{
-  margin-top:6px; font-size:12px; color:var(--muted);
-  text-transform:uppercase; letter-spacing:.04em; padding:6px 6px 2px;
-}
-.side-btn{
-  display:flex;align-items:center;gap:8px;
-  width:100%; padding:9px 10px;
-  text-align:left; color:var(--text-2);
-  border-radius:var(--radius-sm);
-  font-size:14px;
-  transition:background .15s, color .15s;
-}
-.side-btn:hover{background:var(--surface-2);color:var(--text)}
-.side-btn.accent{color:var(--accent)}
-.side-btn.accent:hover{background:var(--surface-2)}
-#historyList{display:flex;flex-direction:column;gap:2px;min-height:0;flex:1;overflow-y:auto}
-.history-item{display:flex;align-items:center;gap:4px;border-radius:var(--radius-sm)}
-.history-item:hover{background:var(--surface-2)}
-.history-link{
-  flex:1;text-align:left;padding:8px 10px;
-  display:flex;flex-direction:column;gap:2px;
-  min-width:0;
-}
-.history-title{font-size:14px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.history-time{font-size:11px;color:var(--muted)}
-.history-item.active .history-link{background:var(--surface-2)}
-.history-item.active .history-title{font-weight:600}
-.history-del{
-  width:28px;height:28px;border-radius:8px;color:var(--muted);
-  display:flex;align-items:center;justify-content:center;
-  opacity:0;transition:opacity .15s,color .15s;
-}
-.history-item:hover .history-del,.history-del:focus{opacity:1}
-.history-del:hover{color:var(--danger);background:var(--surface-2)}
-.side-foot{
-  margin-top:auto;padding-top:10px;
-  font-size:12px;color:var(--muted);text-align:center;
-  border-top:1px solid var(--border);
-  line-height:1.5;
-}
-
-/* ---------- Main ---------- */
-#main{
-  flex:1; min-width:0;
-  display:flex; flex-direction:column;
-  position:relative;
-  background:var(--bg);
-}
-
-/* Top bar */
-#topBar{
-  display:flex;align-items:center;gap:4px;
-  padding:calc(8px + env(safe-area-inset-top)) 8px 8px;
-  background:var(--bg);
-  border-bottom:1px solid var(--border);
-  flex:none;
-  position:relative;
-  z-index:10;
-}
-.top-btn{
-  width:40px;height:40px;border-radius:var(--radius-sm);
-  display:flex;align-items:center;justify-content:center;
-  color:var(--text-2);
-  transition:background .15s,color .15s;
-  flex:none;
-}
-.top-btn:hover{background:var(--surface-2);color:var(--text)}
-#chatTitle{
-  flex:1;text-align:center;font-weight:600;font-size:15px;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  padding:0 4px;
-}
-
-/* Khu vực chat (cuộn) */
-#chatArea{
-  flex:1;overflow-y:auto;padding:16px;
-  display:flex;flex-direction:column;
-  scroll-behavior:smooth;
-}
-
-/* Welcome screen */
-#welcomeScreen{
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  text-align:center;
-  flex:1;min-height:0;
-  padding:24px 12px;
-  gap:20px;
-}
-.welcome-logo{width:76px;height:76px}
-.welcome-greet{
-  font-size:19px;font-weight:500;line-height:1.4;
-  color:var(--text);max-width:340px;
-}
-.welcome-chips{
-  display:flex;flex-wrap:wrap;gap:8px;
-  justify-content:center;max-width:380px;
-}
-.welcome-chip{
-  padding:8px 14px;
-  border:1px solid var(--border);
-  border-radius:var(--radius-pill);
-  background:var(--surface);
-  color:var(--text-2);
-  font-size:14px;
-  transition:all .15s;
-}
-.welcome-chip:hover{
-  border-color:var(--accent);color:var(--accent);
-  background:var(--surface-2);
-}
-
-/* [3.0] Welcome AI status block */
-#welcomeAiStatus{
-  display:flex;flex-direction:column;align-items:center;
-  gap:8px;max-width:320px;width:100%;
-}
-.welcome-ai-progress{
-  width:100%;height:6px;
-  background:var(--border);
-  border-radius:3px;overflow:hidden;
-}
-.welcome-ai-progress > i{
-  display:block;height:100%;
-  background:var(--accent);
-  border-radius:3px;
-  width:0%;
-  transition:width .3s ease;
-}
-#welcomeAiText{
-  font-size:13px;color:var(--text-2);text-align:center;
-}
-#welcomeAiBadge{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:5px 12px;background:var(--surface-2);
-  border:1px solid var(--border);
-  border-radius:var(--radius-pill);
-  font-size:12px;color:var(--ok);
-}
-#welcomeAiBadge::before{
-  content:"";width:6px;height:6px;border-radius:50%;
-  background:var(--ok);
-}
-#welcomeAiWarn{
-  font-size:12px;color:var(--text-2);
-  text-align:center;padding:8px 12px;
-  background:var(--surface-2);
-  border:1px solid var(--border);
-  border-radius:var(--radius-sm);
-  line-height:1.45;
-}
-
-/* Messages */
-#messages{display:flex;flex-direction:column;gap:14px;min-height:0}
-.msg{display:flex;flex-direction:column;max-width:100%}
-.msg.user{align-items:flex-end}
-.msg.assistant{align-items:flex-start}
-.bubble{
-  max-width:min(88%,640px);
-  padding:10px 14px;
-  border-radius:18px;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  line-height:1.5;
-  font-size:15px;
-}
-.msg.user .bubble{
-  background:var(--user-bubble);
-  color:var(--text);
-  border-bottom-right-radius:6px;
-}
-.msg.assistant .bubble{
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-bottom-left-radius:6px;
-}
-.msg-actions{
-  display:flex;gap:4px;margin-top:6px;
-  flex-wrap:wrap;
-  opacity:.55;
-  transition:opacity .15s;
-}
-@media (hover:hover){
-  .msg-actions{opacity:0}
-  .msg:hover .msg-actions,.msg:focus-within .msg-actions{opacity:.85}
-}
-.msg-action{
-  padding:3px 9px;
-  font-size:12px;
-  border:1px solid var(--border);
-  border-radius:8px;
-  background:var(--surface);
-  color:var(--text-2);
-  transition:all .15s;
-}
-.msg-action:hover{
-  border-color:var(--accent);color:var(--accent);
-  background:var(--surface-2);
-}
-
-/* Typing indicator */
-#typingIndicator{
-  display:inline-flex;gap:4px;padding:12px 14px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:18px;border-bottom-left-radius:6px;
-  width:fit-content;
-  margin-top:2px;
-}
-#typingIndicator span{
-  width:6px;height:6px;border-radius:50%;
-  background:var(--muted);
-  animation:typing 1.4s infinite;
-}
-#typingIndicator span:nth-child(2){animation-delay:.2s}
-#typingIndicator span:nth-child(3){animation-delay:.4s}
-@keyframes typing{
-  0%,60%,100%{opacity:.3;transform:translateY(0)}
-  30%{opacity:1;transform:translateY(-4px)}
-}
-
-/* Nút nổi "Tin mới" */
-#jumpNewBtn{
-  position:absolute;
-  bottom:96px; left:50%; transform:translateX(-50%);
-  padding:8px 14px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:var(--radius-pill);
-  box-shadow:var(--shadow);
-  font-size:13px;color:var(--text);
-  display:flex;align-items:center;gap:6px;
-  z-index:5;
-  transition:all .15s;
-}
-#jumpNewBtn:hover{border-color:var(--accent);color:var(--accent)}
-
-/* ---------- Input bar (pill) ---------- */
-#inputBar{
-  position:relative;
-  padding:8px 12px calc(10px + env(safe-area-inset-bottom));
-  background:var(--bg);
-  display:flex;gap:8px;
-  flex:none;
-}
-.input-pill{
-  flex:1;
-  display:flex;align-items:flex-end;gap:4px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:26px;
-  padding:6px;
-  box-shadow:0 1px 6px rgba(45,42,38,.06);
-  transition:box-shadow .15s,border-color .15s;
-}
-.input-pill:focus-within{
-  border-color:var(--accent);
-  box-shadow:0 2px 10px rgba(217,119,87,.15);
-}
-.pill-btn{
-  width:36px;height:36px;flex:none;
-  border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  color:var(--text-2);
-  transition:background .15s,color .15s;
-}
-.pill-btn:hover{background:var(--surface-2);color:var(--text)}
-.pill-btn:active{transform:scale(.95)}
-#input{
-  flex:1;
-  border:none;background:transparent;resize:none;
-  padding:9px 4px;
-  min-height:24px;max-height:120px;
-  line-height:1.4;
-  color:var(--text);
-  outline:none;
-  font-size:15px;
-}
-#input::placeholder{color:var(--muted)}
-#input.teach{border:2px solid var(--ok);border-radius:8px;padding:8px 8px}
-.send-btn{
-  width:36px;height:36px;flex:none;
-  border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  background:var(--text);color:var(--bg);
-  transition:background .15s,color .15s,transform .1s;
-}
-.send-btn:active{transform:scale(.95)}
-.send-btn.empty{background:var(--border);color:var(--text-2)}
-.send-btn .icon-arrow{display:none}
-.send-btn:not(.empty) .icon-arrow{display:block}
-.send-btn:not(.empty) .icon-wave{display:none}
-
-/* Plus menu */
-#plusMenu{
-  position:absolute;
-  left:14px; bottom:calc(100% + 6px);
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:6px;
-  min-width:220px;
-  box-shadow:var(--shadow-lg);
-  z-index:20;
-  display:flex;flex-direction:column;gap:2px;
-}
-#plusMenu button{
-  display:flex;align-items:center;gap:10px;
-  width:100%; padding:9px 12px;
-  text-align:left;
-  border-radius:8px;
-  font-size:14px;color:var(--text);
-  transition:background .15s;
-}
-#plusMenu button:hover{background:var(--surface-2)}
-#plusMenu button svg{color:var(--text-2);flex:none}
-
-/* ---------- Aux panel phải ---------- */
-#auxPanel{
-  position:fixed; top:0; right:0; bottom:0;
-  width:340px; max-width:92vw;
-  background:var(--surface);
-  border-left:1px solid var(--border);
-  transform:translateX(100%);
-  transition:transform .2s ease;
-  z-index:50;
-  overflow-y:auto;
-  padding:16px 14px;
-  display:flex;flex-direction:column;gap:14px;
-}
-body.aux-open #auxPanel{transform:translateX(0)}
-.aux-head{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 2px;
-}
-.aux-head h3{margin:0;font-size:15px;font-weight:600}
-.aux-section{display:flex;flex-direction:column;gap:8px}
-.aux-label{
-  font-size:12px;color:var(--muted);
-  text-transform:uppercase;letter-spacing:.04em;
-}
-#auxKeywords{display:flex;flex-wrap:wrap;gap:4px}
-.aux-kw{
-  font-size:12px;padding:3px 8px;
-  background:var(--surface-2);
-  color:var(--text-2);
-  border-radius:var(--radius-pill);
-}
-.aux-kw:empty{display:none}
-#auxTop{display:flex;flex-direction:column;gap:8px}
-.aux-match{
-  padding:8px 10px;
-  background:var(--surface-2);
-  border-radius:var(--radius-sm);
-  font-size:13px;
-}
-.aux-match .title{font-weight:600;color:var(--text)}
-.aux-match .snippet{color:var(--text-2);font-size:12px;margin-top:2px}
-.aux-bar{
-  height:4px;border-radius:2px;
-  background:var(--border);
-  margin-top:6px;overflow:hidden;
-}
-.aux-bar > i{
-  display:block;height:100%;
-  background:var(--accent);
-  border-radius:2px;
-}
-#auxContext{
-  padding:8px 10px;
-  background:var(--surface-2);
-  border-radius:var(--radius-sm);
-  font-size:13px;color:var(--text-2);
-}
-.mode-badge{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:4px 10px;
-  background:var(--surface-2);
-  border-radius:var(--radius-pill);
-  font-size:12px;color:var(--text-2);
-  width:fit-content;
-  max-width:100%;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.mode-badge::before{
-  content:"";width:6px;height:6px;border-radius:50%;
-  background:var(--ok);flex:none;
-}
-.mode-badge.offline::before{background:var(--ok)}
-.mode-badge.wiki::before{background:var(--accent)}
-.mode-badge.webllm::before{background:var(--webllm)}
-.mode-badge.gemini::before{background:var(--gemini)}
-.mode-badge.loading::before{
-  background:var(--accent);
-  animation:modePulse 1.2s infinite;
-}
-@keyframes modePulse{50%{opacity:.4}}
-
-.setting-row{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:10px;padding:10px 0;
-  border-bottom:1px solid var(--border);
-  font-size:14px;
-}
-.setting-row:last-child{border-bottom:none}
-.setting-row select{
-  background:var(--surface-2);
-  border:1px solid var(--border);
-  border-radius:8px;
-  padding:4px 8px;
-  font-size:13px;
-}
-.switch{
-  position:relative;width:40px;height:22px;flex:none;
-  appearance:none;-webkit-appearance:none;
-  background:var(--border);
-  border-radius:11px;
-  cursor:pointer;
-  transition:background .15s;
-}
-.switch:checked{background:var(--accent)}
-.switch::before{
-  content:"";position:absolute;top:2px;left:2px;
-  width:18px;height:18px;border-radius:50%;
-  background:#fff;
-  transition:transform .15s;
-}
-.switch:checked::before{transform:translateX(18px)}
-
-#auxStats{
-  display:grid;grid-template-columns:1fr 1fr;gap:6px;
-  font-size:13px;
-}
-#auxStats > div{
-  padding:8px 10px;background:var(--surface-2);
-  border-radius:var(--radius-sm);
-}
-#auxStats b{display:block;font-size:16px;color:var(--text)}
-#auxStats small{color:var(--muted);font-size:11px}
-
-/* ---------- Drawer overlay ---------- */
-#drawerOverlay{
-  position:fixed;inset:0;
-  background:rgba(0,0,0,.35);
-  z-index:45;
-  opacity:0;pointer-events:none;
-  transition:opacity .2s;
-  display:none;
-}
-@media (max-width:900px){
-  body.sidebar-open #drawerOverlay,
-  body.aux-open #drawerOverlay{
-    display:block;opacity:1;pointer-events:auto;
-  }
-}
-
-/* ---------- Modals ---------- */
-.modal{
-  position:fixed;inset:0;z-index:100;
-  display:flex;align-items:center;justify-content:center;
-  padding:16px;
-}
-.modal-backdrop{
-  position:absolute;inset:0;
-  background:rgba(0,0,0,.45);
-  backdrop-filter:blur(2px);
-}
-.modal-content{
-  position:relative;
-  background:var(--surface);
-  border-radius:var(--radius);
-  width:100%;max-width:480px;
-  max-height:88vh;
-  display:flex;flex-direction:column;
-  box-shadow:var(--shadow-lg);
-  overflow:hidden;
-}
-.modal-head{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:14px 16px;
-  border-bottom:1px solid var(--border);
-}
-.modal-head h3{margin:0;font-size:16px;font-weight:600}
-.modal-close{
-  width:32px;height:32px;border-radius:8px;
-  display:flex;align-items:center;justify-content:center;
-  color:var(--text-2);
-  transition:background .15s,color .15s;
-}
-.modal-close:hover{background:var(--surface-2);color:var(--text)}
-.modal-body{
-  padding:14px 16px;
-  overflow-y:auto;
-  flex:1;
-}
-
-/* [3.0] Settings sections */
-.settings-section{
-  padding:12px 0;
-  border-bottom:1px solid var(--border);
-}
-.settings-section:first-child{padding-top:4px}
-.settings-section:last-child{border-bottom:none;padding-bottom:4px}
-.settings-section-title{
-  font-size:13px;font-weight:600;color:var(--text);
-  margin-bottom:10px;
-  display:flex;align-items:center;gap:6px;
-}
-.settings-row{
-  display:flex;gap:8px;align-items:center;
-  margin-bottom:8px;flex-wrap:wrap;
-}
-.settings-row:last-child{margin-bottom:0}
-.settings-row > label{
-  font-size:13px;color:var(--text-2);
-  flex:1;min-width:110px;
-}
-.settings-row input[type="text"],
-.settings-row input[type="password"],
-.settings-row input[type="search"],
-.settings-row select{
-  background:var(--surface-2);
-  border:1px solid var(--border);
-  border-radius:8px;
-  padding:6px 10px;
-  font-size:13px;
-  color:var(--text);
-  flex:1;min-width:140px;
-  outline:none;
-  transition:border-color .15s,box-shadow .15s;
-}
-.settings-row input:focus,
-.settings-row select:focus{
-  border-color:var(--accent);
-  box-shadow:0 0 0 2px rgba(217,119,87,.15);
-}
-.settings-btn{
-  padding:6px 12px;
-  background:var(--surface-2);
-  border:1px solid var(--border);
-  border-radius:8px;
-  font-size:13px;color:var(--text);
-  transition:background .15s,border-color .15s,color .15s;
-  white-space:nowrap;
-  flex:none;
-}
-.settings-btn:hover{
-  background:var(--accent);color:#fff;border-color:var(--accent);
-}
-.settings-btn.danger:hover{
-  background:var(--danger);border-color:var(--danger);
-}
-.settings-btn.primary{
-  background:var(--accent);color:#fff;border-color:var(--accent);
-}
-.settings-btn.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
-.settings-note{
-  font-size:12px;color:var(--muted);
-  padding:6px 0 0;line-height:1.5;
-}
-.settings-link{
-  color:var(--accent);text-decoration:none;font-weight:500;
-}
-.settings-link:hover{text-decoration:underline}
-.settings-help{
-  font-size:12px;color:var(--text-2);
-  padding:6px 8px;
-  background:var(--surface-2);
-  border-radius:var(--radius-sm);
-  line-height:1.5;
-  margin-top:6px;
-}
-#geminiTestStatus{
-  font-size:12px;
-  padding:7px 10px;
-  border-radius:var(--radius-sm);
-  border:1px solid var(--border);
-  background:var(--surface-2);
-  color:var(--text-2);
-  margin-top:6px;
-  line-height:1.4;
-}
-#geminiTestStatus.ok{
-  color:var(--ok);border-color:var(--ok);
-  background:rgba(47,158,87,.08);
-}
-#geminiTestStatus.err{
-  color:var(--danger);border-color:var(--danger);
-  background:rgba(194,77,60,.08);
-}
-
-/* Search modal */
-.search-input{
-  width:100%;
-  padding:10px 12px;
-  background:var(--surface-2);
-  border:1px solid var(--border);
-  border-radius:var(--radius-sm);
-  font-size:15px;
-  margin-bottom:12px;
-}
-.search-results{display:flex;flex-direction:column;gap:4px}
-.search-result{
-  padding:10px 12px;border-radius:var(--radius-sm);
-  text-align:left;width:100%;
-  transition:background .15s;
-}
-.search-result:hover{background:var(--surface-2)}
-.search-result .title{font-weight:600;font-size:14px;color:var(--text)}
-.search-result .preview{font-size:12px;color:var(--text-2);margin-top:2px;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-/* Learned list */
-.learned-list{display:flex;flex-direction:column;gap:6px}
-.learned-item{
-  display:flex;align-items:center;gap:8px;
-  padding:10px 12px;
-  background:var(--surface-2);
-  border-radius:var(--radius-sm);
-  font-size:13px;
-}
-.learned-item .q{flex:1;font-weight:600;color:var(--text);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.learned-item .del{
-  width:28px;height:28px;border-radius:8px;
-  color:var(--muted);display:flex;align-items:center;justify-content:center;
-  transition:color .15s,background .15s;
-}
-.learned-item .del:hover{color:var(--danger);background:var(--surface)}
-
-/* Toast */
-#toast{
-  position:fixed;
-  bottom:calc(100px + env(safe-area-inset-bottom));
-  left:50%;transform:translateX(-50%) translateY(20px);
-  background:var(--text);color:var(--bg);
-  padding:10px 18px;
-  border-radius:var(--radius-pill);
-  font-size:14px;
-  box-shadow:var(--shadow-lg);
-  z-index:110;
-  opacity:0;
-  transition:opacity .2s,transform .2s;
-  pointer-events:none;
-  max-width:88vw;
-  text-align:center;
-}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-/* ---------- Responsive ---------- */
-@media (min-width:901px){
-  #sidebar{
-    position:static;
-    transform:none;
-    width:280px;
-    border-right:1px solid var(--border);
-  }
-  #topBar #menuBtn{display:none}
-  #drawerOverlay{display:none!important}
-  #auxPanel{
-    position:static;
-    transform:none;
-    width:0;
-    padding:0;
-    border-left:none;
-    overflow:hidden;
-    transition:width .2s ease, padding .2s ease;
-    flex:none;
-  }
-  body.aux-open #auxPanel{
-    width:340px;
-    padding:16px 14px;
-    border-left:1px solid var(--border);
-  }
-}
-@media (max-width:900px){
-  #sidebar{width:min(280px,84vw)}
-  #auxPanel{width:min(340px,88vw)}
-  #jumpNewBtn{bottom:84px}
-  .msg .bubble{max-width:92%}
-}
-@media (max-width:400px){
-  .welcome-logo{width:64px;height:64px}
-  .welcome-greet{font-size:17px}
-  #topBar{padding-left:4px;padding-right:4px}
-  .modal-content{max-height:92vh}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BearAI Beta Test</title>
+  <meta name="description" content="Trợ lý trò chuyện tiếng Việt chạy tĩnh trên trình duyệt: Gemini API, WebLLM Qwen2.5, Offline và Wikipedia tiếng Việt.">
+  <meta property="og:title" content="BearAI Beta Test">
+  <meta property="og:description" content="Trợ lý trò chuyện tiếng Việt chạy tĩnh trên trình duyệt: Gemini API, WebLLM Qwen2.5, Offline và Wikipedia tiếng Việt.">
+  <meta name="theme-color" content="#C86342">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BearAI">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='26' cy='28' r='13' fill='%23C86342'/%3E%3Ccircle cx='74' cy='28' r='13' fill='%23C86342'/%3E%3Cellipse cx='50' cy='58' rx='34' ry='30' fill='%23C86342'/%3E%3Cellipse cx='50' cy='68' rx='16' ry='12' fill='%23FAF3EA'/%3E%3Ccircle cx='37' cy='54' r='3.5' fill='%2322201D'/%3E%3Ccircle cx='63' cy='54' r='3.5' fill='%2322201D'/%3E%3Cellipse cx='50' cy='64' rx='4' ry='2.8' fill='%2322201D'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23FAF8F4'/%3E%3Ccircle cx='28' cy='31' r='11' fill='%23C86342'/%3E%3Ccircle cx='72' cy='31' r='11' fill='%23C86342'/%3E%3Cellipse cx='50' cy='58' rx='30' ry='26' fill='%23C86342'/%3E%3Cellipse cx='50' cy='66' rx='14' ry='10' fill='%23FAF3EA'/%3E%3Ccircle cx='38' cy='54' r='3.2' fill='%2322201D'/%3E%3Ccircle cx='62' cy='54' r='3.2' fill='%2322201D'/%3E%3Cellipse cx='50' cy='63' rx='3.8' ry='2.6' fill='%2322201D'/%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
 
-<!-- ==========================================================
-     APP: sidebar trái + main + aux panel phải
-     ========================================================== -->
 <div id="app">
 
-  <!-- ========== SIDEBAR TRÁI ========== -->
-  <aside id="sidebar" aria-label="Lịch sử hội thoại">
+  <!-- ========== THANH BÊN TRÁI (THU GỌN ĐƯỢC) ========== -->
+  <aside id="sidebar" aria-label="Điều hướng và lịch sử hội thoại">
     <div class="side-head">
-      <svg width="26" height="26" viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="26" cy="28" r="13" fill="#D97757"/>
-        <circle cx="74" cy="28" r="13" fill="#D97757"/>
-        <circle cx="26" cy="28" r="7" fill="#B8653F"/>
-        <circle cx="74" cy="28" r="7" fill="#B8653F"/>
-        <ellipse cx="50" cy="58" rx="34" ry="30" fill="#D97757"/>
-        <ellipse cx="50" cy="68" rx="16" ry="12" fill="#FAF3EA"/>
-        <circle cx="37" cy="54" r="3.5" fill="#2D2A26"/>
-        <circle cx="63" cy="54" r="3.5" fill="#2D2A26"/>
-        <ellipse cx="50" cy="64" rx="4" ry="2.8" fill="#2D2A26"/>
-        <path d="M44 70 Q50 76 56 70" stroke="#2D2A26" stroke-width="2" fill="none" stroke-linecap="round"/>
-      </svg>
-      <span>BearAI Beta Test</span>
-    </div>
-
-    <button class="side-new" id="newChatBtn" data-action="newChat">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-      </svg>
-      Chat mới
-    </button>
-
-    <div class="side-section">Lịch sử</div>
-    <div id="historyList" aria-label="Danh sách hội thoại"></div>
-
-    <div class="side-section">Dữ liệu</div>
-    <button class="side-btn" id="exportBrainBtn" data-action="exportBrain">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-        <polyline points="7 10 12 15 17 10"/>
-        <line x1="12" y1="15" x2="12" y2="3"/>
-      </svg>
-      Xuất bộ não (.json)
-    </button>
-    <button class="side-btn" id="importBrainBtn" data-action="importBrain">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-        <polyline points="17 8 12 3 7 8"/>
-        <line x1="12" y1="3" x2="12" y2="15"/>
-      </svg>
-      Nhập bộ não (.json)
-    </button>
-    <input id="importBrainFile" type="file" accept=".json" hidden>
-
-    <button class="side-btn" id="clearHistoryBtn" data-action="clearHistory">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <polyline points="3 6 5 6 21 6"/>
-        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-        <path d="M10 11v6M14 11v6"/>
-      </svg>
-      Xoá lịch sử
-    </button>
-    <button class="side-btn" id="resetMemoryBtn" data-action="resetMemory">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="1 4 1 10 7 10"/>
-        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
-      </svg>
-      Reset bộ nhớ tạm
-    </button>
-
-    <button class="side-btn" id="themeBtn" data-action="toggleTheme">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <circle cx="12" cy="12" r="4"/>
-        <line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/>
-        <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/>
-        <line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/>
-        <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>
-      </svg>
-      Chuyển sáng / tối
-    </button>
-    <button class="side-btn" id="settingsBtn" data-action="openSettings">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3"/>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-      </svg>
-      Cài đặt
-    </button>
-
-    <div class="side-foot">
-      Cha đẻ: Thăng<br>
-      <span style="opacity:.7">Beta 3.0</span>
-    </div>
-  </aside>
-
-  <!-- ========== MAIN ========== -->
-  <main id="main">
-
-    <!-- Top bar -->
-    <header id="topBar">
-      <button class="top-btn" id="menuBtn" data-action="toggleSidebar" aria-label="Mở lịch sử">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <line x1="3" y1="6" x2="21" y2="6"/>
-          <line x1="3" y1="12" x2="21" y2="12"/>
-          <line x1="3" y1="18" x2="21" y2="18"/>
-        </svg>
-      </button>
-
-      <b id="chatTitle">BearAI</b>
-
-      <button class="top-btn" id="searchBtn" data-action="openSearch" aria-label="Tìm lịch sử">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <circle cx="11" cy="11" r="7"/>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-      </button>
-      <button class="top-btn" id="auxToggleBtn" data-action="toggleAux" aria-label="Mở bảng phụ">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="16" rx="2"/>
-          <line x1="15" y1="4" x2="15" y2="20"/>
-        </svg>
-      </button>
-    </header>
-
-    <!-- Khu chat -->
-    <div id="chatArea">
-      <!-- Welcome -->
-      <div id="welcomeScreen">
-        <svg class="welcome-logo" viewBox="0 0 100 100" aria-hidden="true">
-          <circle cx="26" cy="28" r="13" fill="#D97757"/>
-          <circle cx="74" cy="28" r="13" fill="#D97757"/>
-          <circle cx="26" cy="28" r="7" fill="#B8653F"/>
-          <circle cx="74" cy="28" r="7" fill="#B8653F"/>
-          <ellipse cx="50" cy="58" rx="34" ry="30" fill="#D97757"/>
+      <div class="brand-mark">
+        <svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="26" cy="28" r="13" fill="#C86342"/>
+          <circle cx="74" cy="28" r="13" fill="#C86342"/>
+          <circle cx="26" cy="28" r="6.5" fill="#9E472B"/>
+          <circle cx="74" cy="28" r="6.5" fill="#9E472B"/>
+          <ellipse cx="50" cy="58" rx="34" ry="30" fill="#C86342"/>
           <ellipse cx="50" cy="68" rx="16" ry="12" fill="#FAF3EA"/>
-          <circle cx="37" cy="54" r="3.5" fill="#2D2A26"/>
-          <circle cx="63" cy="54" r="3.5" fill="#2D2A26"/>
-          <ellipse cx="50" cy="64" rx="4" ry="2.8" fill="#2D2A26"/>
-          <path d="M44 70 Q50 76 56 70" stroke="#2D2A26" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <circle cx="37" cy="54" r="3.6" fill="#22201D"/>
+          <circle cx="63" cy="54" r="3.6" fill="#22201D"/>
+          <ellipse cx="50" cy="64" rx="4" ry="2.8" fill="#22201D"/>
+          <path d="M44 70 Q50 75 56 70" stroke="#22201D" stroke-width="2.2" fill="none" stroke-linecap="round"/>
         </svg>
-
-        <div class="welcome-greet">Chào bạn, bạn muốn nói về điều gì? 😁</div>
-
-        <!-- [3.0] Khối trạng thái tải AI Nội Bộ (engine bật/tắt) -->
-        <div id="welcomeAiStatus" hidden>
-          <div class="welcome-ai-progress" id="welcomeAiProgressWrap">
-            <i id="welcomeAiProgress"></i>
-          </div>
-          <div id="welcomeAiText">Đang tải bộ não AI: 0%...</div>
-          <div id="welcomeAiBadge" hidden>AI Nội Bộ đã sẵn sàng</div>
-          <div id="welcomeAiWarn" hidden>
-            Thiết bị/trình duyệt không hỗ trợ WebGPU, đang dùng chế độ Offline + Wikipedia
-          </div>
-        </div>
-
-        <div class="welcome-chips">
-          <button class="welcome-chip" data-action="quickAsk" data-text="Bạn là ai?">Bạn là ai?</button>
-          <button class="welcome-chip" data-action="quickAsk" data-text="Giải thích AI là gì?">Giải thích AI là gì?</button>
-          <button class="welcome-chip" data-action="quickAsk" data-text="Hôm nay thứ mấy?">Hôm nay thứ mấy?</button>
-          <button class="welcome-chip" data-action="quickAsk" data-text="Kể chuyện vui đi">Kể chuyện vui đi</button>
-        </div>
+        <span>BearAI</span>
       </div>
-
-      <!-- Danh sách tin nhắn (engine bơm vào đây) -->
-      <div id="messages" aria-live="polite"></div>
-
-      <!-- Typing indicator (engine bật/tắt) -->
-      <div id="typingIndicator" hidden aria-hidden="true">
-        <span></span><span></span><span></span>
-      </div>
+      <button class="icon-btn" id="collapseSidebarBtn" type="button" aria-label="Thu gọn thanh bên" title="Thu gọn thanh bên">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+          <line x1="9" y1="4" x2="9" y2="20"/>
+          <polyline points="15 10 13 12 15 14"/>
+        </svg>
+      </button>
     </div>
 
-    <!-- Nút nổi "Tin mới" -->
-    <button id="jumpNewBtn" data-action="jumpNew" hidden>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <button class="side-new" id="newChatBtn" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
         <line x1="12" y1="5" x2="12" y2="19"/>
-        <polyline points="6 13 12 19 18 13"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
       </svg>
-      Tin mới
+      <span>Chat mới</span>
     </button>
 
-    <!-- Input bar -->
-    <footer id="inputBar">
-      <div class="input-pill">
-        <button id="plusBtn" class="pill-btn" data-action="togglePlusMenu" aria-label="Tuỳ chọn">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="12" y1="5" x2="12" y2="19"/>
-            <line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-        </button>
+    <div class="side-search-wrap">
+      <svg class="side-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/>
+        <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+      </svg>
+      <input id="sidebarHistorySearch" class="side-search-input" type="search" placeholder="Tìm lịch sử..." aria-label="Tìm kiếm lịch sử trò chuyện" autocomplete="off">
+    </div>
 
-        <textarea id="input" rows="1" placeholder="Hỏi BearAI..." aria-label="Nội dung tin nhắn"></textarea>
+    <div class="side-section-label">Lịch sử</div>
+    <div id="historyList" aria-label="Danh sách cuộc trò chuyện"></div>
 
-        <button id="micBtn" class="pill-btn" data-action="startVoice" aria-label="Nhập bằng giọng nói">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="3" width="6" height="11" rx="3"/>
-            <path d="M5 11a7 7 0 0 0 14 0"/>
-            <line x1="12" y1="18" x2="12" y2="22"/>
-            <line x1="8" y1="22" x2="16" y2="22"/>
-          </svg>
-        </button>
-
-        <button id="sendBtn" class="send-btn empty" data-action="send" aria-label="Gửi">
-          <svg class="icon-wave" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-            <line x1="4" y1="10" x2="4" y2="14"/>
-            <line x1="8" y1="7" x2="8" y2="17"/>
-            <line x1="12" y1="4" x2="12" y2="20"/>
-            <line x1="16" y1="7" x2="16" y2="17"/>
-            <line x1="20" y1="10" x2="20" y2="14"/>
-          </svg>
-          <svg class="icon-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="19" x2="12" y2="5"/>
-            <polyline points="6 11 12 5 18 11"/>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Plus menu (engine bật/tắt) -->
-      <div id="plusMenu" hidden>
-        <button data-action="newChat">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-          Tạo chat mới
-        </button>
-        <button data-action="teach">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20h9"/>
-            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/>
-          </svg>
-          Dạy câu này
-        </button>
-        <button data-action="exportBrain">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <div class="side-bottom">
+      <div class="side-section-label" style="margin-top:0;padding-top:2px;">Dữ liệu bộ não</div>
+      <div class="side-data-row">
+        <button class="side-btn" id="exportBrainBtn" type="button" title="Xuất bộ não ra tệp .json">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          Xuất bộ não
+          <span>Xuất .json</span>
         </button>
-        <button data-action="importBrain">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button class="side-btn" id="importBrainBtn" type="button" title="Nhập bộ não từ tệp .json">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="17 8 12 3 7 8"/>
             <line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
-          Nhập bộ não
+          <span>Nhập .json</span>
         </button>
-        <button data-action="openSettings">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </div>
+      <input id="importBrainFile" type="file" accept=".json" hidden>
+
+      <button class="side-btn" id="clearHistoryBtn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          <path d="M10 11v6M14 11v6"/>
+        </svg>
+        <span>Xoá lịch sử</span>
+      </button>
+
+      <button class="side-btn" id="themeBtn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <line x1="12" y1="2" x2="12" y2="4"/>
+          <line x1="12" y1="20" x2="12" y2="22"/>
+          <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/>
+          <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/>
+          <line x1="2" y1="12" x2="4" y2="12"/>
+          <line x1="20" y1="12" x2="22" y2="12"/>
+          <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/>
+          <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>
+        </svg>
+        <span id="themeBtnLabel">Chuyển sáng / tối</span>
+      </button>
+
+      <button class="side-btn" id="settingsBtn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Cài đặt</span>
+      </button>
+
+      <div class="side-foot">
+        <span>Tạo bởi Thăng</span>
+        <span>4.0</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========== VÙNG CHAT CHÍNH ========== -->
+  <main id="main">
+
+    <header id="topBar">
+      <div class="top-left">
+        <button class="icon-btn" id="openSidebarBtn" type="button" aria-label="Mở thanh bên" title="Mở thanh bên">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+            <line x1="9" y1="4" x2="9" y2="20"/>
           </svg>
-          Cài đặt
         </button>
+        <span id="chatTitle">BearAI</span>
+      </div>
+
+      <div class="top-right">
+        <button class="top-mode-btn" id="topModeBtn" type="button" title="Mở cài đặt mô hình">Offline + Wikipedia</button>
+
+        <button class="icon-btn" id="searchBtn" type="button" aria-label="Tìm lịch sử" title="Tìm lịch sử">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+          </svg>
+        </button>
+
+        <button class="top-action-btn" id="auxToggleBtn" type="button" aria-label="Mở bảng phân tích" title="Phân tích & Dạy câu mới (Ctrl+/)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6"/>
+            <line x1="4" y1="12" x2="14" y2="12"/>
+            <line x1="4" y1="18" x2="10" y2="18"/>
+            <circle cx="17.5" cy="15.5" r="3"/>
+          </svg>
+          <span class="top-action-label">Phân tích</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="chatArea">
+      <div class="chat-column">
+
+        <!-- Màn hình chào -->
+        <section id="welcomeScreen" aria-label="Chào mừng">
+          <svg class="welcome-logo" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="26" cy="28" r="13" fill="#C86342"/>
+            <circle cx="74" cy="28" r="13" fill="#C86342"/>
+            <circle cx="26" cy="28" r="6.5" fill="#9E472B"/>
+            <circle cx="74" cy="28" r="6.5" fill="#9E472B"/>
+            <ellipse cx="50" cy="58" rx="34" ry="30" fill="#C86342"/>
+            <ellipse cx="50" cy="68" rx="16" ry="12" fill="#FAF3EA"/>
+            <circle cx="37" cy="54" r="3.5" fill="#22201D"/>
+            <circle cx="63" cy="54" r="3.5" fill="#22201D"/>
+            <ellipse cx="50" cy="64" rx="4" ry="2.8" fill="#22201D"/>
+            <path d="M44 70 Q50 75 56 70" stroke="#22201D" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </svg>
+
+          <div class="welcome-heading-group">
+            <h1 class="welcome-greet">Chào bạn, hôm nay mình giúp được gì?</h1>
+            <p class="welcome-sub">Trò chuyện nhanh với bộ tri thức tiếng Việt ngoại tuyến, tra cứu Wikipedia hoặc kết nối Gemini &amp; WebLLM.</p>
+          </div>
+
+          <div class="welcome-grid" role="group" aria-label="Gợi ý câu hỏi">
+            <button class="welcome-card" type="button" data-action="quickAsk" data-text="Xử lý bỏng nước sôi hoặc bỏng nhiệt chi tiết thế nào?">
+              <span class="welcome-card-title">Xử lý bỏng nước sôi đúng cách</span>
+              <span class="welcome-card-meta">Sơ cứu · các bước an toàn</span>
+            </button>
+            <button class="welcome-card" type="button" data-action="quickAsk" data-text="Chăm sen đá trong nhà sao cho không bị thối rễ?">
+              <span class="welcome-card-title">Chăm sen đá không bị thối rễ</span>
+              <span class="welcome-card-meta">Chăm cây · ánh sáng &amp; tưới</span>
+            </button>
+            <button class="welcome-card" type="button" data-action="quickAsk" data-text="Kỹ thuật Pomodoro áp dụng thế nào cho hiệu quả?">
+              <span class="welcome-card-title">Áp dụng kỹ thuật Pomodoro</span>
+              <span class="welcome-card-meta">Học tập · tập trung sâu</span>
+            </button>
+            <button class="welcome-card" type="button" data-action="quickAsk" data-text="Cách nhận biết tin nhắn và link lừa đảo (Phishing)?">
+              <span class="welcome-card-title">Nhận biết link lừa đảo (Phishing)</span>
+              <span class="welcome-card-meta">Công nghệ · bảo mật cơ bản</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Danh sách tin nhắn -->
+        <div id="messages" aria-live="polite"></div>
+
+        <!-- Typing indicator -->
+        <div id="typingIndicator" hidden aria-hidden="true">
+          <div class="msg-avatar">
+            <svg width="24" height="24" viewBox="0 0 100 100">
+              <circle cx="26" cy="28" r="13" fill="#C86342"/>
+              <circle cx="74" cy="28" r="13" fill="#C86342"/>
+              <ellipse cx="50" cy="58" rx="34" ry="30" fill="#C86342"/>
+              <ellipse cx="50" cy="68" rx="16" ry="12" fill="#FAF3EA"/>
+              <circle cx="37" cy="54" r="3.5" fill="#22201D"/>
+              <circle cx="63" cy="54" r="3.5" fill="#22201D"/>
+              <ellipse cx="50" cy="64" rx="4" ry="2.8" fill="#22201D"/>
+            </svg>
+          </div>
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Overlay tải WebLLM (chỉ hiện khi người dùng bật / tự tải ở chế độ WebGPU) -->
+    <div id="loadScreen" hidden role="status" aria-live="polite">
+      <div class="load-card">
+        <svg class="load-logo" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="26" cy="28" r="13" fill="#C86342"/>
+          <circle cx="74" cy="28" r="13" fill="#C86342"/>
+          <ellipse cx="50" cy="58" rx="34" ry="30" fill="#C86342"/>
+          <ellipse cx="50" cy="68" rx="16" ry="12" fill="#FAF3EA"/>
+          <circle cx="37" cy="54" r="3.5" fill="#22201D"/>
+          <circle cx="63" cy="54" r="3.5" fill="#22201D"/>
+          <ellipse cx="50" cy="64" rx="4" ry="2.8" fill="#22201D"/>
+        </svg>
+        <div id="loadScreenText">Đang tải bộ não AI: 0% — vui lòng đợi để tránh giật máy</div>
+        <div id="loadScreenModel">Qwen2.5-1.5B-Instruct</div>
+        <div class="load-progress-wrap">
+          <div id="loadProgressBar"></div>
+        </div>
+        <div class="load-actions">
+          <button class="btn primary" id="useOfflineNowBtn" type="button">Dùng Offline ngay</button>
+          <button class="btn" id="loadPauseBtn" type="button">Tắt AI Nội Bộ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tiến độ tải nền nhỏ ở góc (không chặn màn hình chat) -->
+    <div id="cornerProgress" hidden role="progressbar" aria-label="Tiến độ tải WebLLM" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="corner-progress-track">
+        <div id="cornerProgressBar"></div>
+      </div>
+      <span id="cornerProgressPct" class="tabular">0%</span>
+      <button id="cornerCancelBtn" class="corner-cancel-btn" type="button" aria-label="Dừng tải WebLLM" title="Dừng tải">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18"/>
+          <line x1="18" y1="6" x2="6" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Nút nhảy xuống tin mới -->
+    <button id="jumpNewBtn" type="button" hidden>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <polyline points="6 13 12 19 18 13"/>
+      </svg>
+      <span>Tin mới</span>
+    </button>
+
+    <!-- Ô nhập bo tròn nổi ở đáy -->
+    <footer id="inputBar">
+      <div class="composer-wrap">
+        <div class="teach-hint" id="teachHint" hidden>Chế độ dạy nhanh — dùng mẫu: học: câu hỏi =&gt; câu trả lời</div>
+
+        <div class="input-pill" id="inputPill">
+          <button id="plusBtn" class="pill-btn" type="button" aria-label="Tuỳ chọn nhanh" title="Tuỳ chọn nhanh">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+
+          <textarea id="input" rows="1" placeholder="Hỏi BearAI bất cứ điều gì..." aria-label="Nội dung tin nhắn"></textarea>
+
+          <button id="micBtn" class="pill-btn" type="button" aria-label="Nhập bằng giọng nói" title="Nhập bằng giọng nói">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="3" width="6" height="11" rx="3"/>
+              <path d="M5 11a7 7 0 0 0 14 0"/>
+              <line x1="12" y1="18" x2="12" y2="22"/>
+              <line x1="8" y1="22" x2="16" y2="22"/>
+            </svg>
+          </button>
+
+          <button id="sendBtn" class="send-btn empty" type="button" aria-label="Gửi tin nhắn" title="Gửi">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="19" x2="12" y2="5"/>
+              <polyline points="6 11 12 5 18 11"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="plusMenu" hidden>
+          <button type="button" data-action="newChat">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Tạo chat mới</span>
+          </button>
+          <button type="button" data-action="teach">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/>
+            </svg>
+            <span>Dạy câu mới</span>
+          </button>
+          <button type="button" data-action="openAux">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="10" y2="18"/>
+            </svg>
+            <span>Mở bảng phân tích</span>
+          </button>
+          <button type="button" data-action="exportBrain">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Xuất bộ não (.json)</span>
+          </button>
+          <button type="button" data-action="importBrain">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>Nhập bộ não (.json)</span>
+          </button>
+          <button type="button" data-action="openSettings">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span>Cài đặt</span>
+          </button>
+        </div>
+
+        <div class="composer-foot">Dữ liệu lưu cục bộ trên trình duyệt · BearAI có thể mắc lỗi với thông tin quan trọng</div>
       </div>
     </footer>
   </main>
 
-  <!-- ========== AUX PANEL PHẢI ========== -->
-  <aside id="auxPanel" aria-label="Bảng phân tích">
+  <!-- ========== NGĂN TRƯỢT PHẢI (PHÂN TÍCH, THỐNG KÊ, DẠY NHANH) ========== -->
+  <aside id="auxPanel" aria-label="Bảng phân tích và bộ nhớ">
     <div class="aux-head">
-      <h3>Phân tích</h3>
-      <button class="modal-close" data-action="closeAux" aria-label="Đóng bảng phụ">
+      <h3>Phân tích &amp; Bộ nhớ</h3>
+      <button class="icon-btn" id="closeAuxBtn" type="button" aria-label="Đóng bảng phụ">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <line x1="6" y1="6" x2="18" y2="18"/>
           <line x1="18" y1="6" x2="6" y2="18"/>
@@ -1047,175 +372,179 @@ body.aux-open #auxPanel{transform:translateX(0)}
       </button>
     </div>
 
-    <div class="aux-section">
-      <div class="aux-label">Từ khoá tách được</div>
-      <div id="auxKeywords"><span class="aux-kw" style="opacity:.5">Chưa có</span></div>
-    </div>
-
-    <div class="aux-section">
-      <div class="aux-label">Top 3 khớp nhất</div>
-      <div id="auxTop"><div style="font-size:13px;color:var(--muted)">Chưa có truy vấn.</div></div>
-    </div>
-
-    <div class="aux-section">
-      <div class="aux-label">Ngữ cảnh</div>
-      <div id="auxContext">Câu độc lập</div>
-    </div>
-
-    <!-- [3.0] Chế độ chi tiết -->
-    <div class="aux-section">
-      <div class="aux-label">Chế độ</div>
-      <div id="auxMode" class="mode-badge offline">Offline + Wikipedia</div>
-    </div>
-
-    <div class="aux-section">
-      <div class="aux-label">Bật / tắt tính năng</div>
-      <div class="setting-row">
-        <span>Wikipedia tiếng Việt</span>
-        <input type="checkbox" id="wikiToggle" class="switch" aria-label="Bật Wikipedia">
+    <div class="aux-scroll">
+      <div class="aux-section">
+        <h4 class="aux-title">Từ khoá tách được</h4>
+        <div id="auxKeywords">Chưa có truy vấn.</div>
       </div>
-      <div class="setting-row">
-        <span>AI Nội Bộ (WebLLM)</span>
-        <input type="checkbox" id="aiToggle" class="switch" aria-label="Bật AI nội bộ">
-      </div>
-      <!-- [3.0] Nút tạm dừng AI (engine bật/tắt khi đang tải/đang bật) -->
-      <button class="side-btn accent" id="aiPauseBtn" hidden>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <rect x="6" y="4" width="4" height="16" rx="1"/>
-          <rect x="14" y="4" width="4" height="16" rx="1"/>
-        </svg>
-        Tạm dừng / Tắt AI Nội Bộ
-      </button>
-    </div>
 
-    <div class="aux-section">
-      <div class="aux-label">Số liệu</div>
-      <div id="auxStats">
-        <div><b id="statEntries">–</b><small>Tổng mục</small></div>
-        <div><b id="statLearned">–</b><small>Đã học</small></div>
-        <div><b id="statMsgs">–</b><small>Tin nhắn</small></div>
-        <div><b id="statSpeed">–</b><small>Phản hồi</small></div>
+      <div class="aux-section">
+        <h4 class="aux-title">Top 3 khớp nhất</h4>
+        <div id="auxTop"><div class="aux-sub">Chưa có truy vấn.</div></div>
       </div>
-    </div>
 
-    <div class="aux-section">
-      <button class="side-btn" id="learnedListBtn" data-action="openLearned">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-        </svg>
-        Xem danh sách đã học
-      </button>
-      <button class="side-btn" id="forgetLearnedBtn" data-action="forgetLearned">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <polyline points="3 6 5 6 21 6"/>
-          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-        </svg>
-        Xoá mục đã học
-      </button>
+      <div class="aux-section">
+        <h4 class="aux-title">Ngữ cảnh hội thoại</h4>
+        <div id="auxContext">Câu độc lập</div>
+      </div>
+
+      <div class="aux-section">
+        <h4 class="aux-title">Dạy câu mới</h4>
+        <form class="teach-form" id="quickTeachForm">
+          <input class="field-input" id="teachQuestionInput" type="text" placeholder="Câu hỏi cần dạy..." autocomplete="off">
+          <textarea class="field-textarea" id="teachAnswerInput" placeholder="Câu trả lời BearAI nên nhớ..."></textarea>
+          <button class="btn primary" type="submit">Ghi nhớ câu này</button>
+        </form>
+      </div>
+
+      <div class="aux-section">
+        <h4 class="aux-title">Chế độ hiện tại</h4>
+        <div id="auxMode" class="aux-mode-line wiki">Offline + Wikipedia</div>
+        <div>
+          <div class="setting-row">
+            <span>Wikipedia tiếng Việt</span>
+            <input type="checkbox" id="wikiToggle" class="switch" aria-label="Bật Wikipedia tiếng Việt">
+          </div>
+          <div class="setting-row">
+            <span>AI Nội Bộ (WebLLM)</span>
+            <input type="checkbox" id="aiToggle" class="switch" aria-label="Bật AI Nội Bộ">
+          </div>
+        </div>
+        <button class="btn danger" id="aiPauseBtn" type="button" hidden>Tạm dừng / Tắt AI Nội Bộ</button>
+      </div>
+
+      <div class="aux-section">
+        <h4 class="aux-title">Thống kê</h4>
+        <div id="auxStats">
+          <div><b id="statEntries" class="tabular">–</b><small>Tổng mục</small></div>
+          <div><b id="statLearned" class="tabular">–</b><small>Đã học</small></div>
+          <div><b id="statMsgs" class="tabular">–</b><small>Tin nhắn</small></div>
+          <div><b id="statSpeed" class="tabular">–</b><small>Phản hồi gần nhất</small></div>
+        </div>
+      </div>
+
+      <div class="aux-section">
+        <div class="aux-links">
+          <button class="side-btn" id="learnedListBtn" type="button">
+            <span>Xem danh sách đã học</span>
+          </button>
+          <button class="side-btn" id="resetMemoryBtn" type="button">
+            <span>Reset bộ nhớ tạm</span>
+          </button>
+          <button class="side-btn" id="forgetLearnedBtn" type="button">
+            <span>Xoá tất cả mục đã học</span>
+          </button>
+          <button class="side-btn accent" id="auxOpenSettingsBtn" type="button">
+            <span>Mở Cài đặt đầy đủ</span>
+          </button>
+        </div>
+      </div>
     </div>
   </aside>
 
-</div><!-- /#app -->
+</div>
 
-<!-- Overlay cho drawer trên mobile -->
-<div id="drawerOverlay" data-action="closeDrawers"></div>
+<!-- Overlay chung cho drawer -->
+<div id="drawerOverlay" aria-hidden="true"></div>
 
-<!-- ==========================================================
-     MODALS
-     ========================================================== -->
-
-<!-- Modal Cài đặt (3.0 đầy đủ) -->
+<!-- ========== MODAL CÀI ĐẶT ========== -->
 <div class="modal" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="modal-backdrop" data-close="settingsModal"></div>
   <div class="modal-content">
     <div class="modal-head">
       <h3 id="settingsTitle">Cài đặt</h3>
-      <button class="modal-close" data-close="settingsModal" aria-label="Đóng">
+      <button class="icon-btn" type="button" data-close="settingsModal" aria-label="Đóng">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <line x1="6" y1="6" x2="18" y2="18"/>
-          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
         </svg>
       </button>
     </div>
     <div class="modal-body">
 
-      <!-- AI Nội Bộ (WebLLM) -->
       <div class="settings-section">
-        <div class="settings-section-title">AI Nội Bộ (WebLLM)</div>
+        <h4 class="settings-section-title">Thứ tự ưu tiên 3 lớp</h4>
+        <div class="settings-row">
+          <label for="settingsPrioritySelect">Luồng xử lý</label>
+          <select class="field-select" id="settingsPrioritySelect" aria-label="Chọn thứ tự ưu tiên xử lý">
+            <option value="gemini_first">Gemini → WebLLM → Offline + Wiki</option>
+            <option value="webllm_first">WebLLM → Gemini → Offline + Wiki</option>
+            <option value="offline_first">Offline + Wiki → Gemini → WebLLM</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h4 class="settings-section-title">Gemini API Key (tuỳ chọn)</h4>
+        <div class="settings-row">
+          <input class="field-input" type="password" id="geminiKeyInput" placeholder="Dán API key Gemini..." autocomplete="off" spellcheck="false">
+          <button class="btn" id="geminiShowKeyBtn" type="button">Hiện</button>
+        </div>
+        <div class="settings-row">
+          <button class="btn primary" id="geminiSaveBtn" type="button">Lưu Key</button>
+          <button class="btn danger" id="geminiClearBtn" type="button">Xoá Key</button>
+          <button class="btn" id="geminiTestBtn" type="button">Kiểm tra kết nối</button>
+        </div>
+        <div id="geminiTestStatus" hidden></div>
+        <div class="settings-note">
+          Key chỉ lưu trong trình duyệt của bạn (<code>localStorage</code>), không gửi lên máy chủ nào khác.
+          Lấy key tại <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h4 class="settings-section-title">AI Nội Bộ (WebLLM · Qwen2.5)</h4>
         <div class="setting-row">
           <span>Bật AI Nội Bộ</span>
-          <input type="checkbox" id="settingsAiToggle" class="switch" aria-label="Bật AI nội bộ">
+          <input type="checkbox" id="settingsAiToggle" class="switch" aria-label="Bật AI Nội Bộ">
         </div>
         <div class="setting-row">
           <span>Tự động tải khi mở web</span>
           <input type="checkbox" id="settingsAiAutoToggle" class="switch" aria-label="Tự động tải AI khi mở web">
         </div>
-        <div class="settings-row">
+        <div class="settings-row" style="margin-top:8px;">
           <label for="settingsModelSelect">Model</label>
-          <select id="settingsModelSelect" aria-label="Chọn model WebLLM">
-            <option value="Qwen2.5-7B-Instruct-q4f16_1-MLC">Qwen2.5-7B-Instruct (mặc định)</option>
-            <option value="Qwen2.5-3B-Instruct-q4f16_1-MLC">Qwen2.5-3B-Instruct</option>
-            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct</option>
+          <select class="field-select" id="settingsModelSelect" aria-label="Chọn model WebLLM">
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct (mặc định, nhẹ)</option>
+            <option value="Qwen2.5-3B-Instruct-q4f16_1-MLC">Qwen2.5-3B-Instruct (cân bằng)</option>
+            <option value="Qwen2.5-7B-Instruct-q4f16_1-MLC">Qwen2.5-7B-Instruct (mạnh, nặng)</option>
           </select>
         </div>
         <div class="settings-row">
-          <button class="settings-btn danger" id="settingsAiPauseBtn" type="button">
-            Tạm dừng / Xoá cache model
-          </button>
+          <button class="btn danger" id="settingsAiPauseBtn" type="button">Tạm dừng / Giải phóng model</button>
         </div>
         <div class="settings-note">
-          Lần đầu tải model có thể mất vài phút tuỳ mạng. Sau đó trình duyệt cache lại, các lần sau nhanh hơn nhiều.
+          Cần trình duyệt hỗ trợ WebGPU. Lần đầu tải mất vài phút tuỳ tốc độ mạng; những lần sau sẽ nhanh hơn nhờ bộ nhớ cache.
         </div>
       </div>
 
-      <!-- Gemini API Key -->
       <div class="settings-section">
-        <div class="settings-section-title">Gemini API Key (Tuỳ chọn)</div>
-        <div class="settings-row">
-          <input type="password" id="geminiKeyInput" placeholder="Dán API key Gemini vào đây..." autocomplete="off" spellcheck="false">
-          <button class="settings-btn" id="geminiShowKeyBtn" type="button">Hiện</button>
-        </div>
-        <div class="settings-row">
-          <button class="settings-btn primary" id="geminiSaveBtn" type="button">Lưu Key</button>
-          <button class="settings-btn danger" id="geminiClearBtn" type="button">Xoá Key</button>
-          <button class="settings-btn" id="geminiTestBtn" type="button">Kiểm tra kết nối</button>
-        </div>
-        <div id="geminiTestStatus" hidden></div>
-        <div class="settings-help">
-          Key chỉ lưu trong trình duyệt của bạn (localStorage), không gửi lên GitHub hay máy chủ nào khác.
-          Lấy key miễn phí tại
-          <a class="settings-link" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
-        </div>
-      </div>
-
-      <!-- Thứ tự ưu tiên -->
-      <div class="settings-section">
-        <div class="settings-section-title">Thứ tự ưu tiên xử lý</div>
-        <div class="settings-row">
-          <label for="settingsPrioritySelect">Ưu tiên</label>
-          <select id="settingsPrioritySelect" aria-label="Chọn thứ tự ưu tiên xử lý">
-            <option value="gemini_first">Gemini → WebLLM → Offline</option>
-            <option value="webllm_first">WebLLM → Gemini → Offline</option>
-            <option value="offline_first">Offline → Wikipedia → AI</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Khác -->
-      <div class="settings-section">
-        <div class="settings-section-title">Khác</div>
+        <h4 class="settings-section-title">Trải nghiệm &amp; Nguồn phụ</h4>
         <div class="setting-row">
           <span>Wikipedia tiếng Việt</span>
-          <input type="checkbox" id="settingsWikiToggle" class="switch" aria-label="Bật Wikipedia">
+          <input type="checkbox" id="settingsWikiToggle" class="switch" aria-label="Bật Wikipedia tiếng Việt">
+        </div>
+        <div class="settings-row" style="margin-top:8px;">
+          <label for="settingsToneSelect">Giọng điệu</label>
+          <select class="field-select" id="settingsToneSelect" aria-label="Chọn giọng điệu">
+            <option value="auto">Tự động (theo Thăng)</option>
+            <option value="friendly">Lịch sự (mình / bạn)</option>
+            <option value="casual">Thoải mái (tao / mày)</option>
+          </select>
         </div>
         <div class="settings-row">
-          <label for="settingsToneSelect">Giọng điệu</label>
-          <select id="settingsToneSelect" aria-label="Chọn giọng điệu">
-            <option value="auto">Tự động (theo Thăng)</option>
-            <option value="friendly">Luôn lịch sự (mình/bạn)</option>
-            <option value="casual">Luôn thoải mái (tao/mày)</option>
+          <label for="settingsThemeSelect">Giao diện</label>
+          <select class="field-select" id="settingsThemeSelect" aria-label="Chọn giao diện">
+            <option value="auto">Theo hệ thống</option>
+            <option value="light">Sáng (giấy kem)</option>
+            <option value="dark">Tối (xám than)</option>
           </select>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <button class="btn danger" id="resetSettingsBtn" type="button" style="width:100%;">Đặt lại cài đặt mặc định</button>
+        <div class="settings-note" style="text-align:center;">
+          Không xoá lịch sử hội thoại hay dữ liệu đã dạy thêm.
         </div>
       </div>
 
@@ -1223,57 +552,47 @@ body.aux-open #auxPanel{transform:translateX(0)}
   </div>
 </div>
 
-<!-- Modal Danh sách đã học -->
+<!-- ========== MODAL DANH SÁCH ĐÃ HỌC ========== -->
 <div class="modal" id="learnedModal" hidden role="dialog" aria-modal="true" aria-labelledby="learnedTitle">
   <div class="modal-backdrop" data-close="learnedModal"></div>
   <div class="modal-content">
     <div class="modal-head">
       <h3 id="learnedTitle">Danh sách đã học</h3>
-      <button class="modal-close" data-close="learnedModal" aria-label="Đóng">
+      <button class="icon-btn" type="button" data-close="learnedModal" aria-label="Đóng">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <line x1="6" y1="6" x2="18" y2="18"/>
-          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
         </svg>
       </button>
     </div>
     <div class="modal-body">
-      <div id="learnedList" class="learned-list">
-        <div style="font-size:13px;color:var(--muted);text-align:center;padding:20px 0">
-          Chưa có mục nào được dạy thêm.
-        </div>
-      </div>
+      <div id="learnedList" class="learned-list"></div>
     </div>
   </div>
 </div>
 
-<!-- Modal Tìm lịch sử -->
+<!-- ========== MODAL TÌM LỊCH SỬ ========== -->
 <div class="modal" id="searchModal" hidden role="dialog" aria-modal="true" aria-labelledby="searchTitle">
   <div class="modal-backdrop" data-close="searchModal"></div>
   <div class="modal-content">
     <div class="modal-head">
       <h3 id="searchTitle">Tìm lịch sử</h3>
-      <button class="modal-close" data-close="searchModal" aria-label="Đóng">
+      <button class="icon-btn" type="button" data-close="searchModal" aria-label="Đóng">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <line x1="6" y1="6" x2="18" y2="18"/>
-          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
         </svg>
       </button>
     </div>
     <div class="modal-body">
-      <input type="search" id="searchInput" class="search-input" placeholder="Tìm theo tiêu đề hoặc nội dung...">
+      <input type="search" id="searchInput" class="field-input" placeholder="Tìm theo tiêu đề hoặc nội dung...">
       <div id="searchResults" class="search-results"></div>
     </div>
   </div>
 </div>
 
-<!-- Toast -->
 <div id="toast" role="status" aria-live="polite"></div>
 
-<!-- ==========================================================
-     Scripts: knowledge.js -> engine.js (defer)
-     ========================================================== -->
-<script src="knowledge.js" defer></script>
-<script src="engine.js" defer></script>
+<script src="./knowledge.js" defer></script>
+<script src="./engine.js" defer></script>
 
 </body>
 </html>
